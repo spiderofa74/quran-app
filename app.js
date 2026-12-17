@@ -10,6 +10,7 @@ async function way2quranApi(path){
 
 const $=s=>document.querySelector(s);
 const state={surahs:[],currentSurah:null,currentAyahs:[],recitations:[],reciters:[],selectedReciter:null,ayahTimings:[],activeAudioAyah:0,audioSurah:0,nativeAudioActive:false,nativeAudioId:'quran-main',nativeAudioPoll:null,nativeAudioPollBusy:false,playerScreenOpen:false,autoNextBusy:false,playerSpeed:1,playerSleepTimer:null,divisions:{juz:[],hizb:[],rub:[]},bookmarks:JSON.parse(localStorage.getItem("quran-bookmarks")||"[]"),last:JSON.parse(localStorage.getItem("quran-last")||"null")};
+let reciterVisibleCount=60;
 async function api(path){const r=await fetch(API+path,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("تعذر تحميل البيانات ("+r.status+")");return r.json()}
 function setStatus(message,error=false){const el=$("#status");el.textContent=message;el.classList.toggle("error",error)}
 function safeText(value){return String(value??"")}
@@ -217,9 +218,23 @@ const REQUESTED_RECITER_ALIASES={
   "يوسف الصقير":["يوسف بن محمد الصقير"]
 };
 
+function reciterNameTokens(value){
+  return normalizeArabic(value).split(" ").filter(Boolean).map(token=>token.replace(/^ال/,"")).filter(Boolean);
+}
 function findRequestedReciter(name){
   const keys=[name,...(REQUESTED_RECITER_ALIASES[name]||[])].map(normalizeArabic);
-  return state.reciters.find(r=>keys.includes(normalizeArabic(r.name||""))||keys.includes(normalizeArabic(r.name_latin||"")))||null;
+  const exact=state.reciters.find(r=>keys.includes(normalizeArabic(r.name||""))||keys.includes(normalizeArabic(r.name_latin||"")));
+  if(exact)return exact;
+  const keySets=keys.map(reciterNameTokens).filter(tokens=>tokens.length>=2);
+  return state.reciters.find(r=>{
+    const candidates=[r.name,r.name_latin].filter(Boolean).map(reciterNameTokens);
+    return keySets.some(a=>candidates.some(b=>{
+      if(b.length<2)return false;
+      const aset=new Set(a),bset=new Set(b);
+      const common=[...aset].filter(t=>bset.has(t)).length;
+      return common>=2&&common/Math.min(aset.size,bset.size)>=0.8;
+    }));
+  })||null;
 }
 function orderedRequestedReciters(){
   const seen=new Set(),rows=[];
@@ -230,7 +245,10 @@ function orderedRequestedReciters(){
     if(!id||seen.has(id))continue;
     seen.add(id);rows.push(reciter);
   }
-  for(const reciter of state.reciters){const id=reciter.code||reciter.slug;if(id&&!seen.has(id)){seen.add(id);rows.push(reciter);}}
+  for(const reciter of state.reciters){
+    const id=reciter.code||reciter.slug;
+    if(id&&!seen.has(id)){seen.add(id);rows.push(reciter);}
+  }
   return rows;
 }
 function renderFeaturedReciters(){
@@ -238,7 +256,7 @@ function renderFeaturedReciters(){
   const rows=TOP_RECITER_NAMES.map(name=>({name,reciter:findRequestedReciter(name)}));
   box.innerHTML=rows.map(({name,reciter})=>{
     const data=reciter||{name};
-    const inner=reciterAvatarMarkup(data,true)+'<strong>'+escapeHtml(name)+'</strong>'+(reciter?'':'<small class="muted">التسجيل غير متاح في المصدر حاليًا</small>');
+    const inner=reciterAvatarMarkup(data,true)+'<strong>'+escapeHtml(name)+'</strong>'+(reciter?'':'<small class="muted">لا يوجد تسجيل موثّق داخل الفهرس حاليًا</small>');
     const external=TOP_RECITER_EXTERNAL_SOURCES[name];
     return reciter
       ?'<button type="button" class="featured-reciter" data-code="'+escapeHtml(reciter.code||reciter.slug)+'">'+inner+'</button>'
@@ -252,70 +270,99 @@ function renderFeaturedReciters(){
     renderReciterResults();
     const result=Array.from($("#reciterResults").querySelectorAll("[data-code]")).find(item=>item.dataset.code===button.dataset.code);
     if(result)result.click();
-    setAppView("player");window.scrollTo({top:0,behavior:"instant"});
+    $("#reciterDirectory").scrollIntoView({behavior:"smooth",block:"start"});
   }));
 }
 function renderReciterResults(){
   const q=normalizeArabic($("#reciterSearch").value);
-  const requested=REQUESTED_RECITER_NAMES.filter(name=>!q||normalizeArabic(name).includes(q)).map(name=>({name,reciter:findRequestedReciter(name)}));
-  const requestedIds=new Set(requested.filter(x=>x.reciter).map(x=>x.reciter.code||x.reciter.slug));
-  const requestedNames=new Set(REQUESTED_RECITER_NAMES.map(normalizeArabic));
-  const extras=state.reciters.filter(r=>{
-    const name=normalizeArabic(r.name||r.name_latin||"");
-    return (!q||name.includes(q))&&!requestedNames.has(name)&&!requestedIds.has(r.code||r.slug);
-  }).map(reciter=>({name:reciter.name||reciter.name_latin||"قارئ",reciter}));
-  const rows=[...requested,...extras].slice(0,40);
-  const box=$("#reciterResults");
-  box.innerHTML=rows.map(({name,reciter})=>reciter
-    ?'<button type="button" class="reciter-result" data-code="'+escapeHtml(reciter.code||reciter.slug)+'">'+reciterAvatarMarkup(reciter)+'<span class="reciter-card-copy"><strong>'+escapeHtml(reciter.name||reciter.name_latin||name)+'</strong><small>'+escapeHtml(reciter.name_latin||"تسجيل متاح")+'</small></span><span class="reciter-arrow">‹</span></button>'
-    :'<div class="reciter-result reciter-result-unavailable" aria-disabled="true">'+reciterAvatarMarkup({name})+'<span class="reciter-card-copy"><strong>'+escapeHtml(name)+'</strong><small>لم نعثر على تسجيل موثوق لهذا الاسم حتى الآن</small></span></div>'
-  ).join("")||'<p class="muted small">لا توجد نتائج مطابقة لاسم القارئ.</p>';
+  const rows=state.reciters.filter(r=>{
+    if(!q)return true;
+    return normalizeArabic(r.name||"").includes(q)||normalizeArabic(r.name_latin||"").includes(q);
+  });
+  const box=$("#reciterResults"),meta=$("#reciterListMeta");
+  if(meta)meta.textContent="المعروض "+Math.min(reciterVisibleCount,rows.length)+" من "+rows.length+" قارئًا";
+  const shown=rows.slice(0,reciterVisibleCount);
+  box.innerHTML=shown.map(reciter=>{
+    const name=reciter.name||reciter.name_latin||"قارئ";
+    return '<button type="button" class="reciter-result" data-code="'+escapeHtml(reciter.code||reciter.slug)+'">'+reciterAvatarMarkup(reciter)+'<span class="reciter-card-copy"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(reciter.name_latin||"تسجيل متاح")+'</small></span><span class="reciter-arrow">‹</span></button>';
+  }).join("")||'<p class="muted small">لا توجد نتائج مطابقة في فهرس التسجيلات المتاحة.</p>';
+  if(rows.length>reciterVisibleCount){
+    box.insertAdjacentHTML("beforeend",'<button type="button" class="reciter-load-more" id="reciterLoadMore">عرض المزيد · '+(rows.length-reciterVisibleCount)+' قارئًا</button>');
+    $("#reciterLoadMore").addEventListener("click",()=>{reciterVisibleCount+=60;renderReciterResults()});
+  }
   box.querySelectorAll("button[data-code]").forEach(button=>button.addEventListener("click",()=>{
     const reciter=state.reciters.find(r=>(r.code||r.slug)===button.dataset.code);if(!reciter)return;
-    state.selectedReciter=reciter;$("#reciterSelect").value=reciter.code||reciter.slug;$("#reciterSearch").value=reciter.name||reciter.name_latin||"";
-    $("#reciterResults").innerHTML='<div class="selected-reciter">'+reciterAvatarMarkup(reciter,true)+'<span class="selected-reciter-copy"><strong>'+escapeHtml(reciter.name||reciter.name_latin||reciter.code)+'</strong><small>القارئ المحدد</small></span><button id="changeReciter" type="button" class="outline-button">تغيير</button></div>';
+    state.selectedReciter=reciter;
+    $("#reciterSelect").innerHTML='<option value="'+escapeHtml(reciter.code||reciter.slug)+'">'+escapeHtml(reciter.name||reciter.name_latin||"قارئ")+'</option>';
+    $("#reciterSelect").value=reciter.code||reciter.slug;
+    $("#reciterSearch").value=reciter.name||reciter.name_latin||"";
+    $("#reciterResults").innerHTML='<div class="selected-reciter">'+reciterAvatarMarkup(reciter,true)+'<span class="selected-reciter-copy"><strong>'+escapeHtml(reciter.name||reciter.name_latin||reciter.code)+'</strong><small>القارئ المحدد</small></span><button id="changeReciter" type="button" class="outline-button">عرض الفهرس</button></div>';
     const photo=reciterPhoto(reciter),art=$("#playerReciterImage");if(art){art.src=photo||"./icon-512.png";art.alt=photo?"صورة "+(reciter.name||"القارئ"):"شعار القرآن الكريم";}
-    $("#changeReciter").addEventListener("click",()=>{$("#reciterSearch").value="";renderReciterResults();$("#reciterSearch").focus()});loadRecitations(reciter.code||reciter.slug);
+    $("#changeReciter").addEventListener("click",()=>{$("#reciterSearch").value="";reciterVisibleCount=60;renderReciterResults();$("#reciterSearch").focus()});
+    loadRecitations(reciter.code||reciter.slug);
+    $("#audioPanel").scrollIntoView({behavior:"smooth",block:"start"});
   }));
 }
 async function loadWay2QuranReciters(){
   const first=await way2quranApi("/reciters?page=1&pageSize=100");
-  const rows=Array.isArray(first.data)?first.data:[];
-  const pages=Math.max(1,Math.min(10,Number(first.pagination?.totalPages)||1));
-  const rest=await Promise.all(Array.from({length:pages-1},(_,i)=>way2quranApi("/reciters?page="+(i+2)+"&pageSize=100")));
-  for(const page of rest)if(Array.isArray(page.data))rows.push(...page.data);
+  const rows=Array.isArray(first.data)?first.data.slice():[];
+  const pages=Math.max(1,Math.min(30,Number(first.pagination?.totalPages)||1));
+  for(let page=2;page<=pages;page+=3){
+    const batch=await Promise.all(Array.from({length:Math.min(3,pages-page+1)},(_,i)=>way2quranApi("/reciters?page="+(page+i)+"&pageSize=100")));
+    for(const result of batch)if(Array.isArray(result.data))rows.push(...result.data);
+  }
   return rows.filter(r=>r.slug&&r.nameAr).map(r=>({
     code:"way2quran:"+r.slug,slug:r.slug,name:r.nameAr,name_latin:r.nameEn||"",
     image_url:r.photoUrl||"",countryCode:r.countryCode||null,pageUrl:r.pageUrl||"",
     source:"way2quran"
   }));
 }
+function mergeReciterSources(mp3Rows,wayRows){
+  const byName=new Map();
+  for(const raw of mp3Rows){
+    if(!raw||(raw.code||raw.slug)==null)continue;
+    const row={...raw,source:"mp3quran"};
+    const key=normalizeArabic(row.name||row.name_latin||row.code);
+    if(key)byName.set(key,row);
+  }
+  for(const raw of wayRows){
+    if(!raw||(raw.code||raw.slug)==null)continue;
+    const key=normalizeArabic(raw.name||raw.name_latin||raw.code);
+    if(!key)continue;
+    const old=byName.get(key);
+    byName.set(key,{...(old||{}),...raw,image_url:raw.image_url||old?.image_url||"",source:raw.source||"way2quran"});
+  }
+  return Array.from(byName.values());
+}
 async function loadReciters(){
   const select=$("#reciterSelect");select.disabled=true;
   $("#reciterSearch").placeholder="ابحث باسم القارئ بالعربية أو الإنجليزية";
+  $("#reciterResults").innerHTML='<p class="muted small">جارٍ تحميل فهرس القراء…</p>';
+  let mp3Rows=[],wayRows=[];
   try{
-    const [mp3Result,wayResult]=await Promise.allSettled([
-      api("/reciters?all=true&locale=ar"),
-      loadWay2QuranReciters()
-    ]);
-    const mp3Rows=mp3Result.status==="fulfilled"&&Array.isArray(mp3Result.value.data)?mp3Result.value.data:[];
-    const wayRows=wayResult.status==="fulfilled"?wayResult.value:[];
-    const normalizedMp3=mp3Rows.filter(r=>r.code||r.slug).map(r=>({...r,source:"mp3quran"}));
-    const wayNames=new Set(wayRows.map(r=>normalizeArabic(r.name)));
-    wayRows.push({code:"youtube:hassan-fahmi-aladani",slug:"hassan-fahmi-aladani",name:"حسن فهمي العدني",name_latin:"Hassan Fahmi Al-Adani",source:"youtube",videoId:"E4O_5AHJ3EE",pageUrl:"https://www.youtube.com/@123-o6o8i"});
-    const merged=[...wayRows,...normalizedMp3.filter(r=>!wayNames.has(normalizeArabic(r.name||"")))];
-    state.reciters=Array.from(new Map(merged.map(r=>[(r.code||r.slug),r])).values());
+    try{
+      const mp3=await api("/reciters?all=true");
+      mp3Rows=Array.isArray(mp3.data)?mp3.data:[];
+    }catch(_){}
+    state.reciters=mergeReciterSources(mp3Rows,[]);
+    if(state.reciters.length){
+      state.reciters=orderedRequestedReciters();
+      renderReciterResults();renderFeaturedReciters();
+      $("#reciterCount").textContent="إجمالي القراء: "+state.reciters.length+" قارئًا · جارٍ استكمال الصور والتسجيلات…";
+    }
+    try{wayRows=await loadWay2QuranReciters()}catch(_){}
+    if(!wayRows.some(r=>normalizeArabic(r.name)==normalizeArabic("حسن فهمي العدني"))){
+      wayRows.push({code:"youtube:hassan-fahmi-aladani",slug:"hassan-fahmi-aladani",name:"حسن فهمي العدني",name_latin:"Hassan Fahmi Al-Adani",source:"youtube",videoId:"E4O_5AHJ3EE",pageUrl:"https://www.youtube.com/@123-o6o8i"});
+    }
+    state.reciters=mergeReciterSources(mp3Rows,wayRows);
     state.reciters=orderedRequestedReciters();
     if(!state.reciters.length)throw new Error("تعذر تحميل قائمة القراء من المصادر المتاحة.");
-    const countBox=$("#reciterCount");
-    if(countBox){
-      const found=REQUESTED_RECITER_NAMES.filter(name=>findRequestedReciter(name)).length;
-      countBox.textContent="إجمالي القراء ذوي التسجيلات: "+state.reciters.length+" قارئًا · من قائمتك: "+found+"/"+REQUESTED_RECITER_NAMES.length;
-    }
-    select.innerHTML='<option value="">اختر القارئ من البحث</option>'+state.reciters.map(r=>'<option value="'+escapeHtml(r.code||r.slug)+'">'+escapeHtml(r.name||r.name_latin||r.code)+'</option>').join("");
-    select.disabled=false;renderReciterResults();renderFeaturedReciters();
+    $("#reciterCount").textContent="إجمالي القراء المتاحين: "+state.reciters.length+" قارئًا";
+    select.innerHTML='<option value="">اختر القارئ من الفهرس</option>';
+    select.disabled=false;
+    reciterVisibleCount=60;renderReciterResults();renderFeaturedReciters();
     const sources=[mp3Rows.length?"MP3Quran":null,wayRows.length?"Way2Quran":null].filter(Boolean).join(" و ");
-    $("#audioStatus").textContent="تم تحميل القراء من "+(sources||"المصدر المتاح")+". الأسماء التي لا يتوفر لها تسجيل موثوق تظهر بوضوح دون تشغيل وهمي.";
+    $("#audioStatus").textContent="تم تحميل فهرس القراء من "+(sources||"المصدر المتاح")+". تظهر الأسماء المسجلة فعليًا فقط.";
   }catch(e){
     const countBox=$("#reciterCount");if(countBox)countBox.textContent="تعذر تحميل عدد القراء";
     $("#audioStatus").textContent="تعذر تحميل القراء: "+(e.message||"");
@@ -605,7 +652,7 @@ $("#ayahSearchButton").addEventListener("click",searchAyah);
 $("#ayahSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchAyah()});
 $("#themeButton").addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("quran-theme",document.body.classList.contains("dark")?"dark":"light")});
 $("#continueButton").addEventListener("click",()=>state.last&&openSurah(state.last.number,state.last.ayah||1));
-$("#reciterSearch").addEventListener("input",renderReciterResults);
+$("#reciterSearch").addEventListener("input",()=>{reciterVisibleCount=60;renderReciterResults()});
 $("#reciterSelect").addEventListener("change",e=>e.target.value?loadRecitations(e.target.value):($("#recitationSelect").disabled=true));
 $("#recitationSelect").addEventListener("change",()=>{const code=$("#recitationSelect").value;$("#recitationOptions").querySelectorAll(".recitation-card").forEach(card=>{const active=card.dataset.code===code;card.classList.toggle("is-selected",active);card.querySelector(".recitation-check").textContent=active?"●":"○"});if(code&&$("#audioSurahSelect").value)playSelected()});
 $("#audioSurahSelect").addEventListener("change",()=>{if($("#recitationSelect").value)playSelected()});
