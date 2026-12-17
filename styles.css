@@ -405,3 +405,9 @@ body[data-view="reader"] .app-tabbar{display:none!important}
 
 .reciter-count{display:inline-flex;align-items:center;justify-content:center;width:fit-content;max-width:100%;margin:8px 0 10px;padding:7px 13px;border:1px solid rgba(221,196,139,.35);border-radius:999px;background:rgba(221,196,139,.1);color:#f0dcae;font-size:12px;font-weight:700}
 .home-reciter-search{display:flex;flex-direction:column;align-items:flex-start}
+
+.reciter-result-unavailable{cursor:default;opacity:.78}
+.reciter-result-unavailable:hover{border-color:#26334d;background:#0c1424}
+.featured-reciter-unavailable{cursor:pointer;opacity:.82}
+.featured-reciter-unavailable[aria-disabled="true"]{cursor:default}
+.featured-reciter-unavailable small{display:block;font-size:10px;color:#b5c3d6}
