@@ -34,6 +34,7 @@ function textAyahs(data){
 }
 async function openSurah(n,targetAyah=1){
   const s=state.surahs.find(x=>x.number===n);if(!s)return;
+  setAppView("reader");
   $("#reader").classList.remove("hidden");$("#readerTitle").textContent=s.name;$("#readerMeta").textContent=(s.revelation==="makki"?"مكية":"مدنية")+" · "+s.ayah_count+" آية";
   $("#ayahText").innerHTML='<p class="muted">جارٍ تحميل نص السورة…</p>';state.currentSurah=n;state.last={number:n,name:s.name,ayah:targetAyah};
   localStorage.setItem("quran-last",JSON.stringify(state.last));updateContinue();document.body.classList.add("reading-open");window.scrollTo({top:0,behavior:"instant"});
@@ -266,6 +267,7 @@ function showAudioAyah(number){
   $("#screenNextAyahText").textContent=next?.text||"لا توجد آية تالية";
 }
 function openAudioScreen(reciterName,surahName){
+  setAppView("player");
   $("#screenReciterName").textContent=reciterName||"قارئ القرآن الكريم";
   $("#screenSurahName").textContent=surahName||"القرآن الكريم";
   const artwork=$("#playerReciterImage"),photo=reciterPhoto(state.selectedReciter);if(artwork){artwork.src=photo||"./icon-512.png";artwork.alt=photo?"صورة "+(reciterName||"القارئ"):"شعار القرآن الكريم";}
@@ -280,6 +282,7 @@ function closeAudioScreen(fromHistory=true){
   $("#audioPlayerScreen").hidden=true;
   document.body.classList.remove("player-screen-open");
   state.playerScreenOpen=false;
+  setAppView("player");
   if(fromHistory&&history.state?.quranPlayer)history.back();
 }
 function syncPlayerButton(playing){
@@ -491,6 +494,7 @@ $("#screenVolume").addEventListener("click",()=>{
 $("#screenQuran").addEventListener("click",()=>closeAudioScreen(true));
 $("#closeReader").addEventListener("click",()=>{
   document.body.classList.remove("reading-open");
+  setAppView("index");
   $("#reader").classList.add("hidden");
   history.replaceState(null,"",location.pathname+location.search);
 });
@@ -515,13 +519,37 @@ $("#homeSearch").addEventListener("input",e=>{
   $("#searchInput").value=value;renderSurahs();
   $("#reciterSearch").value=value;renderReciterResults();
 });
+function setAppView(view){
+  const allowed=["index","reader","player"];
+  if(!allowed.includes(view))view="index";
+  document.body.dataset.view=view;
+  document.querySelectorAll(".app-tabbar [data-view]").forEach(button=>{
+    const active=button.dataset.view===view;
+    button.classList.toggle("tab-active",active);
+    button.setAttribute("aria-current",active?"page":"false");
+  });
+  window.scrollTo({top:0,behavior:"instant"});
+}
+document.querySelectorAll(".app-tabbar [data-view]").forEach(button=>button.addEventListener("click",()=>{
+  if(button.dataset.view==="reader"&&!state.currentSurah){
+    if(state.last)openSurah(state.last.number,state.last.ayah||1);
+    else {setAppView("index");$("#status").textContent="اختر سورة من الفهرس لبدء القراءة.";}
+    return;
+  }
+  if(button.dataset.view==="player"&&state.playerScreenOpen){$("#audioPlayerScreen").hidden=false;return;}
+  setAppView(button.dataset.view);
+}));
 document.querySelectorAll("[data-scroll]").forEach(button=>button.addEventListener("click",()=>{
-  const target=document.getElementById(button.dataset.scroll);
-  if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+  const target=button.dataset.scroll;
+  if(target==="audioPanel"){setAppView("player");return;}
+  if(target==="surahList"){setAppView("index");$("#surahList").scrollIntoView({behavior:"smooth",block:"start"});return;}
+  if(target==="recitersHome"){setAppView("player");return;}
+  const el=document.getElementById(target);
+  if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
 }));
 $("#themeButtonHero").addEventListener("click",()=>$("#themeButton").click());
 $("#bookmarkButtonHero").addEventListener("click",()=>$("#bookmarkButton").click());
 $("#homeFavorites").addEventListener("click",()=>$("#bookmarkButton").click());
 if(localStorage.getItem("quran-theme")==="dark")document.body.classList.add("dark");
-updateContinue();loadSurahs();loadReciters();loadDivisionIndexes();
+updateContinue();setAppView("index");loadSurahs();loadReciters();loadDivisionIndexes();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
