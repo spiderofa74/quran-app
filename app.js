@@ -9,7 +9,15 @@ function renderSurahs(){
   const q=$("#searchInput").value.trim().toLocaleLowerCase("ar");
   const rows=state.surahs.filter(s=>safeText(s.name).toLocaleLowerCase("ar").includes(q)||String(s.number).includes(q));
   $("#surahCount").textContent=state.surahs.length?state.surahs.length+" سورة":"—";
-  $("#surahList").innerHTML=rows.map(s=>'<button class="surah-item" data-surah="'+s.number+'"><span class="surah-number">'+s.number+'</span><span class="surah-name">'+escapeHtml(s.name)+'<span class="surah-detail">'+(s.revelation==="makki"?"مكية":"مدنية")+" · "+(s.ayah_count||"")+" آية</span></span><span aria-hidden="true">‹</span></button>").join("")||'<p class="muted">لا توجد نتائج مطابقة.</p>';
+  $("#surahList").innerHTML = rows.map(s => `
+    <button class="surah-item" data-surah="${s.number}">
+      <span class="surah-number">${s.number}</span>
+      <span class="surah-name">${escapeHtml(s.name)}
+        <span class="surah-detail">${s.revelation === "makki" ? "مكية" : "مدنية"} · ${s.ayah_count || ""} آية</span>
+      </span>
+      <span aria-hidden="true">‹</span>
+    </button>
+  `).join("") || '<p class="muted">لا توجد نتائج مطابقة.</p>';
   $("#surahList").querySelectorAll("[data-surah]").forEach(button=>button.addEventListener("click",()=>openSurah(Number(button.dataset.surah))));
 }
 function textAyahs(data){const root=data?.data??data;const rows=root?.ayahs??root?.text?.ayahs??[];if(!Array.isArray(rows))return[];return rows.map(row=>{if(Array.isArray(row)&&Array.isArray(row[1]))return {number:row[0],text:row[1].map(w=>Array.isArray(w)?w[1]:String(w)).join(" ")};if(Array.isArray(row))return {number:row[0],text:row.slice(1).join(" ")};return {number:row.number,text:row.text??row.uthmani??""}}).filter(x=>x.text)}
