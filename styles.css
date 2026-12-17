@@ -254,3 +254,70 @@ body.dark .welcome h1,body.dark .ayah-reading-text{color:#f3f7fc}
 body.dark .continue-card,body.dark .division-panel,body.dark .reader,body.dark .audio-panel,body.dark .info-strip,body.dark .global-ayah-search,body.dark .surah-item,body.dark .search-box{background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.045));border-color:rgba(255,255,255,.17)}
 body.dark .reader-head{background:rgba(8,21,38,.9)}
 @media(max-width:620px){.reciter-results,.recitation-options{grid-template-columns:1fr}.player-bottom-controls{width:calc(100% - 10px);min-height:68px;padding:7px 12px}.player-bottom-controls button{height:49px}}
+
+/* Performance-first, iPhone-inspired Quran home screen */
+:root{color-scheme:dark;--gold:#e6ca8d;--ink:#f7f4ed}
+html{scroll-behavior:smooth;background:#030a15}
+body{margin:0;color:#f5f6fb;background:radial-gradient(ellipse at 50% -8%,#25466c 0,transparent 44%),radial-gradient(ellipse at 8% 42%,#102b4a 0,transparent 40%),linear-gradient(180deg,#07182d 0%,#071222 60%,#030a15 100%);background-attachment:scroll;padding-bottom:94px}
+.topbar{display:none}
+.page{width:min(760px,calc(100% - 24px));margin:10px auto 40px}
+.home-hero{position:relative;isolation:isolate;overflow:hidden;min-height:390px;padding:25px 16px 17px;border:1px solid rgba(236,211,158,.25);border-radius:30px;background:radial-gradient(ellipse at 75% 68%,rgba(49,102,150,.5),transparent 36%),radial-gradient(ellipse at 17% 80%,rgba(18,63,88,.75),transparent 48%),linear-gradient(155deg,#071326 5%,#102b49 55%,#030a16 100%);box-shadow:0 18px 45px #0007,inset 0 1px rgba(255,255,255,.2)}
+.home-hero:before{content:"";position:absolute;z-index:-1;inset:0;opacity:.45;background:radial-gradient(ellipse at 79% 80%,transparent 0 18%,rgba(220,186,122,.18) 18.3% 18.8%,transparent 19%),linear-gradient(180deg,transparent 0 48%,rgba(3,8,17,.1) 49%,rgba(3,8,17,.9) 100%);pointer-events:none}
+.hero-top-actions{display:flex;justify-content:space-between;direction:ltr}
+.hero-icon{width:48px;height:48px;border:1px solid rgba(255,255,255,.25);border-radius:50%;color:#f7e6bc;background:rgba(255,255,255,.08);font-size:22px}
+.hero-brand{text-align:center;padding:12px 0 22px}
+.hero-crescent{display:block;color:#f0d08d;font-size:35px;text-shadow:0 0 20px #e6c27a}
+.hero-kicker{margin:0;color:#d8bd82;font-size:11px}
+.hero-brand h1{margin:1px 0;color:#f0d08d;font-family:serif;font-size:clamp(30px,8vw,45px);text-shadow:0 3px 18px #e4bd6c55}
+.hero-tagline{margin:0;color:#f2e6cd;font-family:serif;font-size:15px}
+.hero-divider{display:block;margin-top:13px;color:#d6b878;font-size:14px;letter-spacing:3px}
+.hero-search{height:54px;display:flex;align-items:center;gap:12px;padding:0 16px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.13);box-shadow:inset 0 1px rgba(255,255,255,.25),0 7px 20px #0005}
+.hero-search span{font-size:29px;color:#f2dfb4}
+.hero-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:white;font:inherit}
+.hero-search input::placeholder{color:#d4d8e1}
+.home-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
+.home-shortcuts button{display:grid;justify-items:center;gap:6px;min-height:112px;padding:12px 5px;border:1px solid rgba(255,255,255,.2);border-radius:23px;background:linear-gradient(145deg,rgba(121,163,208,.23),rgba(255,255,255,.055) 55%,rgba(2,8,17,.65));box-shadow:0 8px 20px #0005,inset 0 1px rgba(255,255,255,.2);color:#f7f2e8}
+.home-shortcuts span{color:#efd49a;font-size:30px}
+.home-shortcuts strong{font-family:serif;font-size:15px}
+.home-shortcuts small{color:#c4cad5;font-size:10px}
+.reciters-home{margin:27px 2px 22px}
+.home-section-title{display:flex;justify-content:space-between;align-items:center;margin:0 3px 14px}
+.home-section-title h2{margin:0;color:#f8f2e7;font-family:serif;font-size:20px}
+.home-section-title button{border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;color:#fff;background:rgba(255,255,255,.09)}
+.featured-reciter-strip{display:flex;gap:16px;overflow-x:auto;padding:5px 3px 13px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.featured-reciter-strip::-webkit-scrollbar{display:none}
+.featured-reciter{display:grid;justify-items:center;gap:8px;flex:0 0 88px;border:0;background:transparent;color:#f4f2ed;scroll-snap-align:center}
+.featured-reciter .reciter-avatar{width:76px;height:76px;flex-basis:76px;border:2px solid rgba(232,208,158,.72);box-shadow:0 0 0 4px rgba(255,255,255,.08),0 6px 16px #0009}
+.featured-reciter strong{max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.section-heading{margin:24px 3px 13px}
+.section-heading h2{color:#f5f1e8;font-family:serif}
+.count{color:#c4cedb}
+.search-box{border:1px solid rgba(255,255,255,.2);border-radius:18px;background:rgba(255,255,255,.09);color:#e8edf7}
+.search-box input{color:#fff}
+.global-ayah-search{border:1px solid rgba(255,255,255,.2);border-radius:24px;background:rgba(255,255,255,.07);padding:15px}
+.global-ayah-search .search-box{border-radius:19px;background:rgba(255,255,255,.1)}
+.global-ayah-search .outline-button{border-radius:999px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.28)}
+.status{color:#aabbd0}
+.surah-list{display:grid;grid-template-columns:1fr;gap:9px}
+.surah-item{min-height:82px;display:flex;align-items:center;padding:12px 15px;border:1px solid rgba(255,255,255,.2);border-radius:23px;background:linear-gradient(120deg,rgba(255,255,255,.14),rgba(255,255,255,.045) 55%,rgba(4,13,27,.72));box-shadow:0 8px 18px #0004,inset 0 1px rgba(255,255,255,.18);color:#f5f3ed}
+.surah-number{width:53px;height:53px;flex-basis:53px;border-radius:50%;background:radial-gradient(circle at 35% 25%,rgba(236,207,143,.24),rgba(255,255,255,.06));border:1px solid rgba(232,204,145,.48);color:#e9d19b;font-size:17px}
+.surah-name{font-family:serif;font-size:17px}
+.surah-detail{color:#c3ccda;font-family:system-ui;font-size:11px}
+.continue-card,.division-panel,.reader,.audio-panel,.info-strip{border:1px solid rgba(255,255,255,.18);border-radius:25px;background:linear-gradient(145deg,rgba(35,67,103,.76),rgba(12,30,53,.86));box-shadow:0 10px 26px #0003}
+.continue-card{margin-top:17px}
+.eyebrow{color:#e3c789}
+.muted,.welcome p{color:#b8c5d4}
+.division-controls select,.audio-controls select{background:#142d4a;color:#f7f8fb;border:1px solid rgba(255,255,255,.2)}
+.reader-head h2{color:#f6f3eb}
+.ayah-text{background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.16)}
+.audio-studio{background:linear-gradient(145deg,#07172c,#030914);border:1px solid rgba(255,255,255,.2)}
+.app-tabbar{position:fixed;z-index:100;left:12px;right:12px;bottom:max(9px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:7px;border:1px solid rgba(255,255,255,.28);border-radius:28px;background:linear-gradient(120deg,rgba(38,58,83,.96),rgba(7,15,29,.98));box-shadow:0 12px 35px #000b,inset 0 1px rgba(255,255,255,.24)}
+.app-tabbar button{display:grid;justify-items:center;gap:3px;padding:7px 2px;border:0;border-radius:19px;background:transparent;color:#e9edf4;font-size:10px}
+.app-tabbar button span{font-size:22px}
+.app-tabbar .tab-active{border:1px solid rgba(235,202,133,.7);background:linear-gradient(145deg,rgba(230,195,122,.24),rgba(255,255,255,.04));color:#f4d99e;box-shadow:0 0 16px #d4ad6b33}
+footer{color:#9eacc0}
+button,input,select{touch-action:manipulation}
+button:active{transform:scale(.985)}
+/* Avoid expensive multi-layer blur on low and mid-range Android devices */
+.continue-card,.division-panel,.reader,.audio-panel,.info-strip,.surah-item,.search-box,.global-ayah-search,.ayah-result,.reciter-result,.recitation-card,.player-bottom-controls,.app-tabbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(max-width:420px){.home-hero{min-height:365px;padding:18px 12px 14px}.home-shortcuts{gap:7px}.home-shortcuts button{min-height:104px}.featured-reciter-strip{gap:12px}.featured-reciter{flex-basis:80px}.featured-reciter .reciter-avatar{width:68px;height:68px;flex-basis:68px}}
