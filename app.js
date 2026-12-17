@@ -273,11 +273,22 @@ function renderFeaturedReciters(){
     $("#reciterDirectory").scrollIntoView({behavior:"smooth",block:"start"});
   }));
 }
+function reciterSearchMatches(reciter,q){
+  const names=[reciter.name||"",reciter.name_latin||""].map(normalizeArabic);
+  if(names.some(name=>name.includes(q)))return true;
+  const queryTokens=reciterNameTokens(q);
+  if(queryTokens.length<2)return false;
+  return names.some(name=>{
+    const tokens=reciterNameTokens(name);
+    const common=queryTokens.filter(token=>tokens.includes(token)).length;
+    return common>=2&&common/queryTokens.length>=0.7;
+  });
+}
 function renderReciterResults(){
   const q=normalizeArabic($("#reciterSearch").value);
   const rows=state.reciters.filter(r=>{
     if(!q)return true;
-    return normalizeArabic(r.name||"").includes(q)||normalizeArabic(r.name_latin||"").includes(q);
+    return reciterSearchMatches(r,q);
   });
   const box=$("#reciterResults"),meta=$("#reciterListMeta");
   if(meta)meta.textContent="المعروض "+Math.min(reciterVisibleCount,rows.length)+" من "+rows.length+" قارئًا";
