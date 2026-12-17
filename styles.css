@@ -333,3 +333,11 @@ button:active{transform:scale(.985)}
 .home-reciter-search .reciter-result{border-radius:17px;background:rgba(255,255,255,.08)}
 .home-reciter-search .reciter-avatar{width:48px;height:48px;flex-basis:48px}
 .page section{scroll-margin-top:12px}
+
+.home-hero:after{content:"";position:absolute;z-index:-1;left:-2%;right:-2%;bottom:0;height:120px;opacity:.72;pointer-events:none;background:
+linear-gradient(90deg,transparent 0 7%,#071426 7% 9%,transparent 9% 14%,#071426 14% 16%,transparent 16% 23%,#071426 23% 25%,transparent 25% 71%,#071426 71% 73%,transparent 73% 80%,#071426 80% 82%,transparent 82% 91%,#071426 91% 93%,transparent 93%),
+radial-gradient(ellipse 62px 39px at 18% 100%,#071426 98%,transparent 100%),
+radial-gradient(ellipse 75px 48px at 78% 100%,#071426 98%,transparent 100%),
+linear-gradient(0deg,#071426 0 35%,transparent 36%)}
+.surah-number:after{content:"۞";position:absolute;font-size:20px;color:#e8d09c;opacity:.78}
+.surah-number{position:relative}
