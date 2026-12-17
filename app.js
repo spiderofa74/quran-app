@@ -68,6 +68,58 @@ function searchAyah(){
     $("#ayahSearchStatus").textContent="تم العثور على الآية رقم "+(index+1)+" في "+$("#readerTitle").textContent+".";
   }
 }
+
+async function loadFullQuranIndex(){
+  const cached=localStorage.getItem("quran-search-index-v1");
+  if(cached){try{const rows=JSON.parse(cached);if(Array.isArray(rows)&&rows.length>=6000)return rows;}catch(_){}}
+  const status=$("#globalAyahSearchStatus");
+  status.textContent="يتم تجهيز فهرس البحث في آيات القرآن لأول مرة…";
+  const all=[];
+  const concurrency=8;
+  for(let start=1;start<=114;start+=concurrency){
+    const batch=Array.from({length:Math.min(concurrency,115-start)},(_,i)=>start+i);
+    const loaded=await Promise.all(batch.map(async n=>{
+      const data=await api("/surahs/"+n+"/text?coordinates=hafs");
+      return {surah:n,ayahs:textAyahs(data)};
+    }));
+    for(const item of loaded){
+      const surah=state.surahs.find(s=>s.number===item.surah);
+      for(let i=0;i<item.ayahs.length;i++){
+        const ayah=item.ayahs[i];
+        all.push({surah:item.surah,ayah:Number(ayah.number)||i+1,text:ayah.text,name:surah?.name||""});
+      }
+    }
+    status.textContent="جارٍ تجهيز فهرس الآيات… "+Math.min(114,start+concurrency-1)+" من 114 سورة.";
+  }
+  if(all.length<6000)throw new Error("لم يكتمل تحميل نص القرآن؛ لم يتم اعتماد فهرس ناقص.");
+  try{localStorage.setItem("quran-search-index-v1",JSON.stringify(all));}catch(_){}
+  return all;
+}
+async function searchAllAyahs(){
+  const raw=$("#globalAyahSearchInput").value.trim();
+  const status=$("#globalAyahSearchStatus"), results=$("#globalAyahSearchResults");
+  results.innerHTML="";
+  if(!raw){status.textContent="اكتب كلمة أو عبارة من الآية، أو مرجعًا مثل 2:255.";return;}
+  const ref=raw.match(/^(\d{1,3})\s*[:：/]\s*(\d{1,3})$/);
+  if(ref){
+    const surah=Number(ref[1]),ayah=Number(ref[2]);
+    if(surah<1||surah>114||ayah<1){status.textContent="مرجع الآية غير صحيح.";return;}
+    await openSurah(surah,ayah);return;
+  }
+  if(normalizeArabic(raw).length<2){status.textContent="اكتب حرفين على الأقل للبحث في الآيات.";return;}
+  const button=$("#globalAyahSearchButton");button.disabled=true;
+  try{
+    const index=await loadFullQuranIndex(), query=normalizeArabic(raw);
+    const matches=index.filter(row=>normalizeArabic(row.text).includes(query));
+    if(!matches.length){status.textContent="لم يتم العثور على آيات تحتوي هذه العبارة.";return;}
+    status.textContent="تم العثور على "+matches.length+" آية مطابقة. اضغط على النتيجة لفتح موضعها.";
+    results.innerHTML=matches.slice(0,50).map(row=>'<button type="button" class="ayah-result" data-surah="'+row.surah+'" data-ayah="'+row.ayah+'"><strong>'+escapeHtml(row.name)+' — الآية '+row.ayah+'</strong><span>'+escapeHtml(row.text)+'</span></button>').join("");
+    results.querySelectorAll("[data-surah]").forEach(item=>item.addEventListener("click",()=>openSurah(Number(item.dataset.surah),Number(item.dataset.ayah))));
+    if(matches.length>50)status.textContent+=" يتم عرض أول 50 نتيجة.";
+  }catch(error){status.textContent="تعذر إكمال البحث بسبب مشكلة في الاتصال: "+(error.message||"");}
+  finally{button.disabled=false;}
+}
+
 function updateContinue(){if(!state.last)return;$("#continueTitle").textContent=state.last.name;$("#continueHint").textContent="آخر موضع قراءة: الآية "+(state.last.ayah||1);$("#continueButton").disabled=false}
 async function loadDivisionIndexes(){
   try{
@@ -119,18 +171,24 @@ async function loadReciters(){
   const getRows=d=>Array.isArray(d?.data)?d.data:Array.isArray(d?.reciters)?d.reciters:[];
   const options=rows=>rows.map(r=>'<option value="'+escapeHtml(r.code||r.slug||"")+'">'+escapeHtml(r.name||r.name_ar||r.code||"قارئ")+'</option>').join("");
   try{
-    const results=await Promise.allSettled([api("/reciters?country=EG"),api("/reciters?country=SA")]);
+    const results=await Promise.allSettled([
+      api("/reciters?country=EG&all=true&locale=ar"),
+      api("/reciters?country=SA&all=true&locale=ar")
+    ]);
     const eg=results[0].status==="fulfilled"?getRows(results[0].value):[];
     const sa=results[1].status==="fulfilled"?getRows(results[1].value):[];
-    if(eg.length||sa.length){
+    const unique=rows=>Array.from(new Map(rows.filter(r=>r.code||r.slug).map(r=>[r.code||r.slug,r])).values());
+    const egypt=unique(eg), saudi=unique(sa);
+    if(egypt.length||saudi.length){
       select.innerHTML='<option value="">اختر القارئ</option>'
-        +(eg.length?'<optgroup label="قراء مصر">'+options(eg)+'</optgroup>':"")
-        +(sa.length?'<optgroup label="قراء المملكة العربية السعودية">'+options(sa)+'</optgroup>':"");
+        +(egypt.length?'<optgroup label="جميع قراء مصر ('+egypt.length+')">'+options(egypt)+'</optgroup>':"")
+        +(saudi.length?'<optgroup label="جميع قراء السعودية ('+saudi.length+')">'+options(saudi)+'</optgroup>':"");
+      $("#audioStatus").textContent="تم تحميل قوائم القراء كاملة من المصدر، وقد تختلف التسجيلات المتاحة من قارئ لآخر.";
     }else{
-      const all=getRows(await api("/reciters"));
+      const all=getRows(await api("/reciters?all=true&locale=ar"));
       if(!all.length)throw new Error("لم يُرجع مصدر التلاوات قائمة قراء.");
-      select.innerHTML='<option value="">اختر القارئ</option><optgroup label="جميع القراء">'+options(all)+'</optgroup>';
-      $("#audioStatus").textContent="تعذر تصنيف القراء حسب البلد؛ عُرضت القائمة العامة بدلًا من ذلك.";
+      select.innerHTML='<option value="">اختر القارئ</option><optgroup label="جميع القراء">'+options(unique(all))+'</optgroup>';
+      $("#audioStatus").textContent="تعذر تصنيف القراء حسب البلد؛ عُرضت القائمة العامة الكاملة بدلًا من ذلك.";
     }
     select.disabled=false;
   }catch(e){
@@ -140,7 +198,7 @@ async function loadReciters(){
 }
 async function loadRecitations(code){
   const sel=$("#recitationSelect");sel.disabled=true;sel.innerHTML='<option value="">جارٍ التحميل…</option>';
-  try{const d=await api("/recitations?reciter="+encodeURIComponent(code));state.recitations=Array.isArray(d.data)?d.data:[];
+  try{const d=await api("/recitations?reciter="+encodeURIComponent(code)+"&all=true&locale=ar");state.recitations=Array.isArray(d.data)?d.data:[];
     sel.innerHTML='<option value="">اختر الرواية أو التلاوة</option>'+state.recitations.map(r=>'<option value="'+escapeHtml(r.code)+'">'+escapeHtml((r.riwayahs||[]).map(x=>x.name||x.code).join("، ")||r.style||r.code)+" · "+escapeHtml(r.style||"")+"</option>").join("");sel.disabled=false;
   }catch(e){sel.innerHTML='<option value="">تعذر تحميل الروايات</option>';$("#audioStatus").textContent=e.message}
 }
@@ -151,6 +209,8 @@ async function playSelected(){
   catch(e){$("#audioStatus").textContent=e.message}
 }
 $("#searchInput").addEventListener("input",renderSurahs);
+$("#globalAyahSearchButton").addEventListener("click",searchAllAyahs);
+$("#globalAyahSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchAllAyahs()});
 $("#ayahSearchButton").addEventListener("click",searchAyah);
 $("#ayahSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchAyah()});
 $("#themeButton").addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("quran-theme",document.body.classList.contains("dark")?"dark":"light")});
