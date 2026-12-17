@@ -9,7 +9,7 @@ async function way2quranApi(path){
 }
 
 const $=s=>document.querySelector(s);
-const state={surahs:[],currentSurah:null,currentAyahs:[],recitations:[],reciters:[],selectedReciter:null,ayahTimings:[],activeAudioAyah:0,audioSurah:0,nativeAudioActive:false,nativeAudioId:'quran-main',nativeAudioPoll:null,nativeAudioPollBusy:false,playerScreenOpen:false,autoNextBusy:false,playerSpeed:1,playerSleepTimer:null,divisions:{juz:[],hizb:[],rub:[]},bookmarks:JSON.parse(localStorage.getItem("quran-bookmarks")||"[]"),last:JSON.parse(localStorage.getItem("quran-last")||"null")};
+const state={surahs:[],currentSurah:null,currentAyahs:[],recitations:[],reciters:[],selectedReciter:null,ayahTimings:[],activeAudioAyah:0,audioSurah:0,nativeAudioActive:false,nativeAudioId:'quran-main',nativeAudioPoll:null,nativeAudioPollBusy:false,playerDuration:0,playerScreenOpen:false,autoNextBusy:false,playerSpeed:1,playerSleepTimer:null,divisions:{juz:[],hizb:[],rub:[]},bookmarks:JSON.parse(localStorage.getItem("quran-bookmarks")||"[]"),last:JSON.parse(localStorage.getItem("quran-last")||"null")};
 let reciterVisibleCount=60;
 async function api(path){const r=await fetch(API+path,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("تعذر تحميل البيانات ("+r.status+")");return r.json()}
 function setStatus(message,error=false){const el=$("#status");el.textContent=message;el.classList.toggle("error",error)}
@@ -485,11 +485,22 @@ function updatePlayerProgress(current,duration){
   $("#screenCurrentTime").textContent=formatAudioTime(now);
   $("#screenDuration").textContent=total?formatAudioTime(total):"--:--";
 }
+function normalizeAyahTimings(rows){
+  if(!Array.isArray(rows))return[];
+  return rows.map(row=>{
+    if(Array.isArray(row)&&row.length>=3)return [Number(row[0]),Number(row[1]),Number(row[2])];
+    if(!row||typeof row!=="object")return null;
+    const ayah=Number(row.ayahNumber??row.ayah_number??row.ayah??row.number??row.id);
+    const start=Number(row.startTimeMs??row.start_time_ms??row.startMs??row.start_ms??row.startTime??row.start_time??row.start);
+    const end=Number(row.endTimeMs??row.end_time_ms??row.endMs??row.end_ms??row.endTime??row.end_time??row.end);
+    return Number.isFinite(ayah)&&Number.isFinite(start)&&Number.isFinite(end)?[ayah,start,end]:null;
+  }).filter(row=>row&&row[0]>0&&row[1]>=0&&row[2]>row[1]).sort((a,b)=>a[1]-b[1]);
+}
 function syncAudioAyah(currentMs){
   if(!state.ayahTimings.length)return;
   const ms=Number.isFinite(currentMs)?currentMs:$("#audioPlayer").currentTime*1000;
   let active=null;
-  for(const row of state.ayahTimings){if(ms>=Number(row[1])&&ms<Number(row[2])){active=Number(row[0]);break}}
+  for(const row of state.ayahTimings){if(ms>=row[1]&&ms<row[2]){active=row[0];break}}
   if(active&&active!==state.activeAudioAyah)showAudioAyah(active);
 }
 function nativeAudioPlugin(){
@@ -509,12 +520,10 @@ function startNativeAudioClock(){
       if(seek&&!seek.matches(":active"))seek.value=String(seconds);
       const label=$("#nativeAudioTime");
       if(label)label.textContent=formatAudioTime(seconds);
-      let duration=0;
-      try{const d=await plugin.getDuration({audioId:state.nativeAudioId});duration=Number(d.duration)||0}catch(_){}
-      updatePlayerProgress(seconds,duration);
+      updatePlayerProgress(seconds,state.playerDuration);
     }catch(_){}
     finally{state.nativeAudioPollBusy=false}
-  },800);
+  },1200);
 }
 function formatAudioTime(seconds){
   const value=Math.max(0,Math.floor(Number(seconds)||0));
@@ -523,7 +532,10 @@ function formatAudioTime(seconds){
 async function startNativeAudio(url,reciterName,surahName){
   const plugin=nativeAudioPlugin();if(!plugin)return false;
   const id=state.nativeAudioId;
-  if(state.nativeAudioActive){try{await plugin.stop({audioId:id});await plugin.destroy({audioId:id})}catch(_){}}
+  if(state.nativeAudioPoll){clearInterval(state.nativeAudioPoll);state.nativeAudioPoll=null;}
+  state.nativeAudioActive=false;state.playerDuration=0;
+  try{await plugin.stop({audioId:id})}catch(_){}
+  try{await plugin.destroy({audioId:id})}catch(_){}
   await plugin.create({
     audioId:id,audioSource:url,useForNotification:true,
     friendlyTitle:surahName||"القرآن الكريم",albumTitle:"القرآن الكريم",
@@ -548,9 +560,10 @@ async function startNativeAudio(url,reciterName,surahName){
   startNativeAudioClock();
   try{
     const duration=await plugin.getDuration({audioId:id});
-    $("#nativeAudioSeek").max=String(Math.max(1,Number(duration.duration)||1));
-    updatePlayerProgress(0,Number(duration.duration)||0);
-  }catch(_){}
+    state.playerDuration=Math.max(0,Number(duration.duration)||0);
+    $("#nativeAudioSeek").max=String(Math.max(1,state.playerDuration));
+    updatePlayerProgress(0,state.playerDuration);
+  }catch(_){state.playerDuration=0;}
   return true;
 }
 async function toggleNativeAudio(){
@@ -629,8 +642,8 @@ async function playSelected(){
     if(!state.currentAyahs.length)throw new Error("تعذر تحميل نص الآيات لعرضها أثناء التلاوة.");
     state.audioSurah=n;state.activeAudioAyah=0;state.ayahTimings=[];
     if(timingResult?.status==="fulfilled"){
-      const rows=timingResult.value.data?.ayahs;
-      if(Array.isArray(rows))state.ayahTimings=rows.filter(x=>Array.isArray(x)&&x.length>=3&&Number(x[0])>0).sort((a,b)=>Number(a[1])-Number(b[1]));
+      const rows=timingResult.value.data?.ayahs??timingResult.value.data?.timings??timingResult.value.data?.verses;
+      state.ayahTimings=normalizeAyahTimings(rows);
     }
     const reciterName=state.selectedReciter?.name||state.selectedReciter?.name_latin||"قارئ";
     const surahName=state.surahs.find(s=>s.number===n)?.name||"القرآن الكريم";
