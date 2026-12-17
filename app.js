@@ -401,6 +401,8 @@ async function playNextSurahAfterEnd(){
       return;
     }
     const next=current+1;
+    const plugin=nativeAudioPlugin();
+    if(plugin){try{await plugin.stop({audioId:state.nativeAudioId});}catch(_){}try{await plugin.destroy({audioId:state.nativeAudioId});}catch(_){}}
     const select=$("#audioSurahSelect");
     if(!select||!$("#recitationSelect").value){
       $("#audioStatus").textContent="انتهت السورة. اختر القارئ والتلاوة للانتقال للسورة التالية.";
