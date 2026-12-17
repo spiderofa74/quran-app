@@ -434,3 +434,12 @@ body[data-view="reader"] .app-tabbar{display:none!important}
 .reciter-load-more{width:100%;padding:13px;border:1px solid #49617e;border-radius:13px;background:#183553;color:#f3f6fc;font:inherit;font-size:13px}
 .reciter-load-more:active{background:#244a70}
 @media(max-width:620px){.reciter-directory{padding:14px;margin:20px 0}.directory-results{max-height:58vh}.reciter-directory .section-heading{align-items:flex-start;flex-direction:column;gap:5px}}
+
+
+/* Reciter portrait replaces the live-ayah display */
+.live-reciter-card{margin:18px 0;padding:14px;min-height:260px;height:clamp(260px,38vh,390px);display:grid;place-items:center;overflow:hidden;border:1px solid #315a9b;border-radius:22px;background:radial-gradient(ellipse at 50% 35%,#163f8a 0,transparent 68%),linear-gradient(145deg,#071a45,#030b1b 75%);box-shadow:inset 0 0 30px #2766c233,0 10px 35px #0008}
+.live-reciter-card img{width:100%;height:100%;max-width:340px;object-fit:contain;border-radius:16px;filter:drop-shadow(0 12px 22px #0008)}
+.player-screen-content{gap:clamp(14px,3vh,24px)}
+.player-artwork{height:clamp(260px,46vh,430px);border-radius:24px}
+.player-artwork img{width:88%;height:88%;max-width:360px;max-height:360px;object-fit:contain}
+@media(max-height:700px){.player-artwork{height:clamp(190px,38vh,290px)}}
