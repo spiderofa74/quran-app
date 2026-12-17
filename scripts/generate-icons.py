@@ -42,33 +42,36 @@ im.save(ROOT / "icon-512.png", optimize=True)
 im.resize((192, 192), Image.Resampling.LANCZOS).save(ROOT / "icon-192.png", optimize=True)
 
 android = ROOT / "android" / "app" / "src" / "main" / "res"
-sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
-for density, size in sizes.items():
-    folder = android / ("mipmap-" + density)
-    folder.mkdir(parents=True, exist_ok=True)
-    icon = im.resize((size, size), Image.Resampling.LANCZOS)
-    icon.save(folder / "ic_launcher.png", optimize=True)
-    icon.save(folder / "ic_launcher_round.png", optimize=True)
-    foreground = im.resize((size, size), Image.Resampling.LANCZOS)
-    foreground.save(folder / "ic_launcher_foreground.png", optimize=True)
+if android.exists():
+ sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+ for density, size in sizes.items():
+     folder = android / ("mipmap-" + density)
+     folder.mkdir(parents=True, exist_ok=True)
+     icon = im.resize((size, size), Image.Resampling.LANCZOS)
+     icon.save(folder / "ic_launcher.png", optimize=True)
+     icon.save(folder / "ic_launcher_round.png", optimize=True)
+     foreground = im.resize((size, size), Image.Resampling.LANCZOS)
+     foreground.save(folder / "ic_launcher_foreground.png", optimize=True)
 
-adaptive = android / "mipmap-anydpi-v26"
-adaptive.mkdir(parents=True, exist_ok=True)
-(adaptive / "ic_launcher.xml").write_text('''<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/quran_icon_background"/>
-    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-</adaptive-icon>
-''')
-(adaptive / "ic_launcher_round.xml").write_text('''<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/quran_icon_background"/>
-    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-</adaptive-icon>
-''')
-values = android / "values"
-values.mkdir(parents=True, exist_ok=True)
-(values / "quran_icon_colors.xml").write_text('''<?xml version="1.0" encoding="utf-8"?>
-<resources><color name="quran_icon_background">#063F32</color></resources>
-''')
+ adaptive = android / "mipmap-anydpi-v26"
+ adaptive.mkdir(parents=True, exist_ok=True)
+ (adaptive / "ic_launcher.xml").write_text('''<?xml version="1.0" encoding="utf-8"?>
+ <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+     <background android:drawable="@color/quran_icon_background"/>
+     <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+ </adaptive-icon>
+ ''')
+ (adaptive / "ic_launcher_round.xml").write_text('''<?xml version="1.0" encoding="utf-8"?>
+ <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+     <background android:drawable="@color/quran_icon_background"/>
+     <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+ </adaptive-icon>
+ ''')
+ values = android / "values"
+ values.mkdir(parents=True, exist_ok=True)
+ (values / "quran_icon_colors.xml").write_text('''<?xml version="1.0" encoding="utf-8"?>
+ <resources><color name="quran_icon_background">#063F32</color></resources>
+ ''')
+else:
+ print("Android resources are not created yet; PWA icons generated.")
 print("Generated transparent Quran app icons for PWA and Android launcher.")
