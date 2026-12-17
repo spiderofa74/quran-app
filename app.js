@@ -523,7 +523,7 @@ function startNativeAudioClock(){
       updatePlayerProgress(seconds,state.playerDuration);
     }catch(_){}
     finally{state.nativeAudioPollBusy=false}
-  },300);
+  },750);
 }
 function formatAudioTime(seconds){
   const value=Math.max(0,Math.floor(Number(seconds)||0));
@@ -545,6 +545,12 @@ async function startNativeAudio(url,reciterName,surahName){
   await plugin.onPlaybackStatusChange({audioId:id},event=>{
     const playing=event?.status==="playing";
     syncPlayerButton(playing);
+  });
+  await plugin.onAppLosesFocus({audioId:id},()=>{
+    if(state.nativeAudioPoll){clearInterval(state.nativeAudioPoll);state.nativeAudioPoll=null;}
+  });
+  await plugin.onAppGainsFocus({audioId:id},()=>{
+    if(state.nativeAudioActive)startNativeAudioClock();
   });
   await plugin.onAudioEnd({audioId:id},()=>{
     state.nativeAudioActive=false;
