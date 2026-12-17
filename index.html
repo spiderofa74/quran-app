@@ -1,59 +1,44 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#102c27">
-  <meta name="description" content="المصحف الشريف — قراءة واستماع وورد يومي">
-  <title>المصحف الشريف</title>
-  <link rel="stylesheet" href="./styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b32">
+<meta name="description" content="المصحف الشريف: قراءة القرآن الكريم والاستماع إلى التلاوات">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<title>المصحف الشريف</title>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="المصحف الشريف">
-      <span class="brand-mark" aria-hidden="true">۞</span>
-      <span><strong>المصحف الشريف</strong><small>رفيق تلاوتك كل يوم</small></span>
-    </a>
-    <button class="icon-button" id="themeButton" type="button" aria-label="تبديل المظهر">◐</button>
-  </header>
-
-  <main class="page">
-    <section class="welcome">
-      <p class="eyebrow">السَّلَامُ عَلَيْكُمْ</p>
-      <h1>افتح قلبك للقرآن</h1>
-      <p>مساحة هادئة للقراءة والاستماع والتدبّر.</p>
-    </section>
-
-    <section class="continue-card" aria-labelledby="continueTitle">
-      <div>
-        <span class="eyebrow">متابعة القراءة</span>
-        <h2 id="continueTitle">ابدأ رحلتك</h2>
-        <p id="lastRead">سيظهر موضع قراءتك الأخير هنا.</p>
-      </div>
-      <span class="ornament" aria-hidden="true">۞</span>
-    </section>
-
-    <section class="section-heading">
-      <div><span class="eyebrow">تصفّح المصحف</span><h2>القرآن الكريم</h2></div>
-      <span class="count">١١٤ سورة</span>
-    </section>
-
-    <label class="search-box">
-      <span aria-hidden="true">⌕</span>
-      <input id="searchInput" type="search" placeholder="ابحث باسم السورة..." autocomplete="off">
-    </label>
-
-    <section id="surahList" class="surah-list" aria-live="polite">
-      <div class="empty-state">سيتم عرض السور بعد ربط مصدر المصحف الموثوق.</div>
-    </section>
-
-    <section class="audio-card">
-      <div class="audio-icon" aria-hidden="true">♫</div>
-      <div><span class="eyebrow">التلاوات الصوتية</span><h2>استمع إلى قرّائك المفضلين</h2><p>قراء من مصر والمملكة العربية السعودية.</p></div>
-    </section>
-  </main>
-
-  <footer>اللهم اجعل القرآن ربيع قلوبنا</footer>
-  <script src="./app.js" defer></script>
-</body>
-</html>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="المصحف الشريف"><span class="brand-mark">۞</span><span><strong>المصحف الشريف</strong><small>قراءة • استماع • تدبّر</small></span></a>
+  <div class="top-actions"><button id="bookmarkButton" class="icon-button" title="مواضع الحفظ" aria-label="مواضع الحفظ">☆</button><button id="themeButton" class="icon-button" title="تغيير المظهر" aria-label="تغيير المظهر">◐</button></div>
+</header>
+<main class="page">
+  <section class="welcome"><p class="eyebrow">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><h1>اجعل للقرآن نصيبًا من يومك</h1><p>اقرأ واستمع وتابع موضعك أينما كنت.</p></section>
+  <section class="continue-card"><div><span class="eyebrow">متابعة القراءة</span><h2 id="continueTitle">ابدأ رحلتك مع القرآن</h2><p id="continueHint">اختر سورة للبدء في القراءة.</p><button id="continueButton" class="light-button" disabled>متابعة القراءة</button></div><span class="ornament" aria-hidden="true">۞</span></section>
+  <section class="section-heading"><div><span class="eyebrow">المصحف الشريف</span><h2>السور</h2></div><span id="surahCount" class="count">جارٍ تحميل السور…</span></section>
+  <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="ابحث باسم السورة أو رقمها" autocomplete="off"></label>
+  <div id="status" class="status" role="status">يتم الاتصال بمصدر بيانات المصحف…</div>
+  <section id="surahList" class="surah-list" aria-live="polite"></section>
+  <section id="reader" class="reader hidden" aria-labelledby="readerTitle">
+    <div class="reader-head"><div><span class="eyebrow">صفحة القراءة</span><h2 id="readerTitle">—</h2><p id="readerMeta"></p></div><button id="saveBookmark" class="outline-button">☆ حفظ الموضع</button></div>
+    <div id="ayahText" class="ayah-text"><p class="muted">اختر سورة لعرض الآيات.</p></div>
+    <div class="reader-foot"><button id="prevSurah" class="outline-button">السورة السابقة</button><button id="nextSurah" class="outline-button">السورة التالية</button></div>
+  </section>
+  <section class="audio-panel">
+    <div class="audio-title"><span class="audio-icon">♫</span><div><span class="eyebrow">مكتبة التلاوات</span><h2>استمع إلى القرآن الكريم</h2><p>اختر القارئ والرواية والسورة.</p></div></div>
+    <div class="audio-controls">
+      <label>القارئ<select id="reciterSelect"><option value="">تحميل القراء…</option></select></label>
+      <label>الرواية / التلاوة<select id="recitationSelect" disabled><option value="">اختر القارئ أولًا</option></select></label>
+      <label>السورة<select id="audioSurahSelect"><option value="">اختر السورة</option></select></label>
+    </div>
+    <audio id="audioPlayer" controls preload="none"></audio>
+    <p id="audioStatus" class="muted small">قد تختلف التلاوات المتاحة من قارئ إلى آخر بحسب الرواية والسورة.</p>
+  </section>
+  <section class="info-strip"><strong>مصادر البيانات</strong><p>نص المصحف وبيانات السور من واجهات موثوقة، والتلاوات من MP3Quran. راجع صفحة المصادر والتراخيص داخل التطبيق.</p><a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> · <a href="https://docs.mp3quran.net" target="_blank" rel="noopener">MP3Quran API</a></section>
+</main>
+<footer>اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا</footer>
+<script src="./app.js" defer></script>
+</body></html>
