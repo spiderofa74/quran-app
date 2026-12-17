@@ -20,7 +20,18 @@ function renderSurahs(){
   `).join("") || '<p class="muted">لا توجد نتائج مطابقة.</p>';
   $("#surahList").querySelectorAll("[data-surah]").forEach(button=>button.addEventListener("click",()=>openSurah(Number(button.dataset.surah))));
 }
-function textAyahs(data){const root=data?.data??data;const rows=root?.ayahs??root?.text?.ayahs??[];if(!Array.isArray(rows))return[];return rows.map(row=>{if(Array.isArray(row)&&Array.isArray(row[1]))return {number:row[0],text:row[1].map(w=>Array.isArray(w)?w[1]:String(w)).join(" ")};if(Array.isArray(row))return {number:row[0],text:row.slice(1).join(" ")};return {number:row.number,text:row.text??row.uthmani??""}}).filter(x=>x.text)}
+function textAyahs(data){
+  const root=data?.data??data;
+  const rows=root?.ayahs??root?.text?.ayahs??root?.verses??[];
+  if(!Array.isArray(rows))return[];
+  return rows.map((row,index)=>{
+    if(Array.isArray(row)&&Array.isArray(row[1]))return {number:row[0],text:row[1].map(w=>Array.isArray(w)?(w[1]||w[2]||""):(w?.rasm_uthmani||w?.rasm_imlai||w?.text||String(w))).join(" ")};
+    if(Array.isArray(row))return {number:row[0],text:row.slice(1).map(w=>Array.isArray(w)?(w[1]||w[2]||""):(w?.rasm_uthmani||w?.rasm_imlai||w?.text||String(w))).join(" ")};
+    const words=Array.isArray(row.words)?row.words:[];
+    const wordsText=words.map(w=>Array.isArray(w)?(w[1]||w[2]||""):(w?.rasm_uthmani||w?.rasm_imlai||w?.text||"")).filter(Boolean).join(" ");
+    return {number:row.number??row.ayah??row.number_in_surah??index+1,text:row.text??row.uthmani??row.rasm_uthmani??row.arabic??wordsText};
+  }).filter(x=>x.text);
+}
 async function openSurah(n,targetAyah=1){
   const s=state.surahs.find(x=>x.number===n);if(!s)return;
   $("#reader").classList.remove("hidden");$("#readerTitle").textContent=s.name;$("#readerMeta").textContent=(s.revelation==="makki"?"مكية":"مدنية")+" · "+s.ayah_count+" آية";
