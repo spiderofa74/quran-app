@@ -417,3 +417,20 @@ body[data-view="reader"] .app-tabbar{display:none!important}
 .youtube-recitation-embed iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
 .youtube-recitation-embed p{margin:9px 2px 0}
 .youtube-recitation-embed a{color:var(--accent);text-decoration:underline}
+
+
+/* Full reciter directory, separated from the audio player */
+.reciter-directory{margin:24px 0;padding:20px;border:1px solid rgba(255,255,255,.2);border-radius:24px;background:linear-gradient(145deg,#102844,#071522);box-shadow:0 10px 26px #0003}
+.reciter-directory .section-heading{margin:0 2px 14px;align-items:center}
+.reciter-directory .section-heading h2{margin:5px 0 0;color:#f5f1e8;font-family:serif;font-size:22px}
+.directory-search-label{display:block;margin:8px 2px;color:#d3dced;font-size:12px}
+.directory-search{width:100%;margin-bottom:5px}
+#reciterListMeta{margin:9px 2px;color:#aebdd0}
+.directory-results{max-height:min(62vh,620px);overflow-y:auto;overscroll-behavior:contain;padding:3px;scrollbar-width:thin}
+.reciter-directory .reciter-result{min-height:58px;background:#0c1b2c;border-color:#293f59}
+.reciter-directory .reciter-result strong{font-size:13px}
+.reciter-directory .reciter-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.reciter-avatar-fallback{overflow:hidden}
+.reciter-load-more{width:100%;padding:13px;border:1px solid #49617e;border-radius:13px;background:#183553;color:#f3f6fc;font:inherit;font-size:13px}
+.reciter-load-more:active{background:#244a70}
+@media(max-width:620px){.reciter-directory{padding:14px;margin:20px 0}.directory-results{max-height:58vh}.reciter-directory .section-heading{align-items:flex-start;flex-direction:column;gap:5px}}
