@@ -166,31 +166,31 @@ async function loadSurahs(){
 }
 async function loadReciters(){
   const select=$("#reciterSelect");
-  select.innerHTML='<option value="">جارٍ تحميل القراء…</option>';
+  select.innerHTML='<option value="">جارٍ تحميل جميع القراء…</option>';
   select.disabled=true;
   const getRows=d=>Array.isArray(d?.data)?d.data:Array.isArray(d?.reciters)?d.reciters:[];
-  const options=rows=>rows.map(r=>'<option value="'+escapeHtml(r.code||r.slug||"")+'">'+escapeHtml(r.name||r.name_ar||r.code||"قارئ")+'</option>').join("");
+  const unique=rows=>Array.from(new Map(rows.filter(r=>r.code||r.slug).map(r=>[r.code||r.slug,r])).values());
+  const options=rows=>rows.map(r=>'<option value="'+escapeHtml(r.code||r.slug)+'">'+escapeHtml(r.name||r.name_ar||r.code||"قارئ")+'</option>').join("");
   try{
     const results=await Promise.allSettled([
       api("/reciters?country=EG&all=true&locale=ar"),
-      api("/reciters?country=SA&all=true&locale=ar")
+      api("/reciters?country=SA&all=true&locale=ar"),
+      api("/reciters?all=true&locale=ar")
     ]);
-    const eg=results[0].status==="fulfilled"?getRows(results[0].value):[];
-    const sa=results[1].status==="fulfilled"?getRows(results[1].value):[];
-    const unique=rows=>Array.from(new Map(rows.filter(r=>r.code||r.slug).map(r=>[r.code||r.slug,r])).values());
-    const egypt=unique(eg), saudi=unique(sa);
-    if(egypt.length||saudi.length){
-      select.innerHTML='<option value="">اختر القارئ</option>'
-        +(egypt.length?'<optgroup label="جميع قراء مصر ('+egypt.length+')">'+options(egypt)+'</optgroup>':"")
-        +(saudi.length?'<optgroup label="جميع قراء السعودية ('+saudi.length+')">'+options(saudi)+'</optgroup>':"");
-      $("#audioStatus").textContent="تم تحميل قوائم القراء كاملة من المصدر، وقد تختلف التسجيلات المتاحة من قارئ لآخر.";
-    }else{
-      const all=getRows(await api("/reciters?all=true&locale=ar"));
-      if(!all.length)throw new Error("لم يُرجع مصدر التلاوات قائمة قراء.");
-      select.innerHTML='<option value="">اختر القارئ</option><optgroup label="جميع القراء">'+options(unique(all))+'</optgroup>';
-      $("#audioStatus").textContent="تعذر تصنيف القراء حسب البلد؛ عُرضت القائمة العامة الكاملة بدلًا من ذلك.";
-    }
+    const eg=results[0].status==="fulfilled"?unique(getRows(results[0].value)):[];
+    const sa=results[1].status==="fulfilled"?unique(getRows(results[1].value)):[];
+    if(results[2].status!=="fulfilled")throw new Error("تعذر تحميل قائمة القراء الكاملة من المصدر.");
+    const all=unique(getRows(results[2].value));
+    if(!all.length)throw new Error("لم يُرجع مصدر التلاوات أي قارئ.");
+    const egCodes=new Set(eg.map(r=>r.code||r.slug));
+    const saCodes=new Set(sa.map(r=>r.code||r.slug));
+    const other=all.filter(r=>!egCodes.has(r.code||r.slug)&&!saCodes.has(r.code||r.slug));
+    select.innerHTML='<option value="">اختر القارئ</option>'
+      +(eg.length?'<optgroup label="قراء مصر ('+eg.length+')">'+options(eg)+'</optgroup>':"")
+      +(sa.length?'<optgroup label="قراء السعودية ('+sa.length+')">'+options(sa)+'</optgroup>':"")
+      +(other.length?'<optgroup label="باقي القراء المتاحين ('+other.length+')">'+options(other)+'</optgroup>':"");
     select.disabled=false;
+    $("#audioStatus").textContent="تم تحميل "+all.length+" قارئًا من القائمة الكاملة، مع فصل القوائم المصنفة لمصر والسعودية. قد لا تتوفر كل السور لكل قارئ.";
   }catch(e){
     select.innerHTML='<option value="">تعذر تحميل القراء</option>';
     $("#audioStatus").textContent="تعذر تحميل قائمة القراء. تحقق من الاتصال ثم أعد المحاولة. "+(e.message||"");
