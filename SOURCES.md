@@ -7,9 +7,10 @@
 - لا تُجرى أي معالجة تلقائية تغيّر الرسم أو التشكيل أو علامات الوقف. أي نسخة محلية يجب مقارنتها آليًا مع الأصل ومراجعتها قبل الإصدار.
 
 ## فهرس الأجزاء والأحزاب والأرباع
-- يستخدم التطبيق نقاط Quran.com API v4: `/juzs` و`/hizbs` و`/rub_el_hizbs` لاستخراج خريطة الآيات وموضع بداية كل تقسيم.
-- التوثيق: https://api-docs.quran.foundation/docs/content_apis_versioned/4.0.0/list-juzs/ و https://api-docs.quran.foundation/docs/content_apis_versioned/4.0.0/list-hizbs/ و https://api-docs.quran.foundation/docs/content_apis_versioned/4.0.0/list-rub-el-hizbs/
-- يتحقق التطبيق من الأعداد المتوقعة (30 جزءًا، 60 حزبًا، 240 ربعًا) ومن الترتيب قبل تفعيل كل قائمة. إذا لم تتوفر البيانات أو كانت غير مكتملة، يعطل القائمة بدل عرض مواضع تخمينية.
+- يستخدم التطبيق مكتبة `quran-meta` الإصدار 7.1.0، مدخل رواية حفص: https://github.com/quran-center/quran-meta
+- المكتبة توفر بيانات 30 جزءًا و60 حزبًا و240 ربع حزب، وتوضح أن قوائمها تمت مقاطعتها مع مصادر منشورة معروفة، منها مجمع الملك فهد لطباعة المصحف الشريف وTanzil وAlQuran Cloud وQuranpedia.
+- الترخيص المعلن للمكتبة MIT. يحمّل التطبيق نسخة محددة الإصدار من مدخل Hafs عبر jsDelivr: https://cdn.jsdelivr.net/npm/quran-meta@7.1.0/hafs/+esm
+- يتحقق التطبيق من الأعداد: 114 سورة و6236 آية و30 جزءًا و60 حزبًا و240 ربعًا، ويعطّل الفهرس إذا تعذر تحميل البيانات أو فشل التحقق.
 
 ## التلاوات
 - MP3Quran API v4: https://docs.mp3quran.net/
