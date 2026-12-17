@@ -84,7 +84,6 @@
     <button type="button" data-player-action="reciter-info" role="menuitem">معلومات القارئ</button>
     <button type="button" data-player-action="surah-info" role="menuitem">معلومات السورة</button>
     <button type="button" data-player-action="share" role="menuitem">مشاركة التلاوة</button>
-    <button type="button" data-player-action="sleep" role="menuitem">مؤقت النوم</button>
     <button type="button" data-player-action="choose-surah" role="menuitem">اختيار سورة أخرى</button>
     <button id="repeatCurrentSurah" type="button" data-player-action="repeat" role="menuitem">تكرار السورة</button>
     <button id="downloadSurahButton" type="button" data-player-action="download" role="menuitem">تحميل السورة على الجهاز</button>
@@ -92,7 +91,7 @@
   <div class="player-screen-content">
     <div class="player-artwork-wrap"><div class="player-artwork"><img id="playerReciterImage" src="./icon-512.png" alt="شعار القرآن الكريم"></div><div class="player-track-info"><div><strong id="screenSurahName">الفاتحة</strong><small id="screenReciterName">القارئ</small></div><button id="playerFavorite" type="button" aria-label="حفظ التلاوة">☆</button></div></div>
     <div class="player-progress"><input id="screenSeek" type="range" min="0" max="1" value="0" step="0.5" aria-label="موضع التلاوة"><div><span id="screenCurrentTime">00:00</span><span id="screenDuration">--:--</span></div></div>
-    <div class="player-main-controls"><button id="screenSpeed" type="button" aria-label="سرعة التشغيل">1x</button><button id="screenPrevAyah" type="button" aria-label="الآية السابقة">|◀◀</button><button id="screenPlayPause" class="player-play-pause" type="button" aria-label="إيقاف أو متابعة">Ⅱ</button><button id="screenNextAyah" type="button" aria-label="الآية التالية">▶▶|</button><button id="screenSleep" type="button" aria-label="مؤقت النوم">☾</button></div>
+    <div class="player-main-controls"><button id="screenSpeed" type="button" aria-label="سرعة التشغيل">1x</button><button id="screenPrevAyah" type="button" aria-label="الآية السابقة">|◀◀</button><button id="screenPlayPause" class="player-play-pause" type="button" aria-label="إيقاف أو متابعة">Ⅱ</button><button id="screenNextAyah" type="button" aria-label="الآية التالية">▶▶|</button></div>
     <div class="player-volume-row"><span aria-hidden="true">◖))</span><input id="screenVolumeLevel" type="range" min="0" max="1" value="1" step="0.01" aria-label="مستوى الصوت"><output id="screenVolumeValue">100%</output></div>
     <nav class="player-bottom-controls" aria-label="قائمة المشغل"><button id="screenVolume" type="button" aria-label="الصوت">◖))</button><button id="screenQuran" type="button" aria-label="القرآن الكريم">ق</button><button id="screenCast" type="button" aria-label="الأجهزة المتصلة">◉</button><button id="screenQueue" type="button" aria-label="قائمة التشغيل">☷</button></nav>
   </div>
