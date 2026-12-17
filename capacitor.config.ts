@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.mostafa.quran',
-  appName: 'المصحف الشريف',
+  appName: 'القرآن الكريم',
   webDir: 'www',
   bundledWebRuntime: false,
   server: {
