@@ -1,5 +1,5 @@
 name: Android APK
-# Rebuild after fixing the JavaScript syntax check.
+# Rebuild after installing TypeScript for Capacitor configuration.
 on:
   push:
     branches: [main]
