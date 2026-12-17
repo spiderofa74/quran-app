@@ -197,17 +197,42 @@ function reciterAvatarMarkup(reciter,large=false){
     ?'<span class="reciter-avatar'+(large?' reciter-avatar-large':'')+'"><img src="'+escapeHtml(photo)+'" alt="صورة '+escapeHtml(name)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.classList.add(\'reciter-avatar-fallback\');this.parentElement.textContent=\'ق\'"></span>'
     :'<span class="reciter-avatar'+(large?' reciter-avatar-large':'')+' reciter-avatar-fallback">ق</span>';
 }
+const REQUESTED_RECITER_NAMES=["عبد الله القرافي","محمد عبادة","حسن فهمي العدني","عمر بن ضياء الدين","يوسف الصقير","محمد رفعت","مصطفى إسماعيل","عبد الباسط عبد الصمد","محمود خليل الحصري","محمد صديق المنشاوي","محمود علي البنا","محمد محمود الطبلاوي","أبو العينين شعيشع","كامل يوسف البهتيمي","عبد العظيم زاهر","أحمد نعينع","الشحات محمد أنور","محمد الليثي","محمد عبد العزيز حصان","عبد الله شحاته","محمد عبد الوهاب الطنطاوي","محمود عبد الحكم","فرج الله الشاذلي","عبد الفتاح الطاروطي","حجاج الهنداوي","طه النعماني","محمود الشحات أنور","هاني الرفاعي","إسلام صبحي","عبد الرحمن مسعد","عبد الله كامل","أحمد خضر","محمود علي حسن","طه الفشني","إبراهيم الشعشاعي","محمد عبد الكريم","محمد عثمان","أحمد عوض أبو فيوض","عبد الناصر حرك","السيد سعيد","حسن صالح","أحمد عامر","أحمد تميم المراغي","محمد عبد البصير","أحمد أبو فيوض","عبد الرحمن السديس","سعود الشريم","ماهر المعيقلي","سعد الغامدي","ياسر الدوسري","عبد الله الجهني","بندر بليلة","علي الحذيفي","محمد أيوب","عبد الله بصفر","خالد الجليل","ناصر القطامي","عادل الكلباني","إدريس أبكر","عبد الله عواد الجهني","أحمد بن طالب حميد","عبد الرحمن العوسي","محمد المحيسني","عبد المحسن القاسم","صلاح البدير","علي جابر","عبد الله الخليفي","خالد المهنا","توفيق الصايغ","عبد الولي الأركاني","محمد اللحيدان","عبد العزيز الأحمد","عبد الله المطرود","عبد الرحمن الحذيفي","أحمد خليل شاهين","فيصل الشدي","عبد الهادي كناكري","حسين آل الشيخ","صالح آل طالب","عادل ريان","أحمد الحواشي","خالد القحطاني","عبد الله الموسى","محمد البراك","عبد العزيز الزهراني","محمد الفاتح","أحمد النفيس","فهد الكندري","مشاري راشد العفاسي","أحمد بن علي العجمي","عبد الله المطيري","عبد الله السبيعي","أبو بكر الشاطري","فارس عباد","وديع اليمني","عبد الله المطري","محمد حسين عامر","رعد محمد الكردي","عمر هشام العربي","عبد الرحمن الحميد","حسام الدين عثمان","أحمد الحداد","محمد رشاد الشريف","عبد الله عواد","صلاح بو خاطر","خليفة الطنيجي","عبد الرشيد صوفي","هزاع البلوشي","أحمد بن علي","محمد عثمان خان","زياد محمد","حسن عطية","كريم منصوري","عبد القادر قوزع","مصطفى رعد","محمد الجبوري","أحمد طالب","محمد سعيد","محمود أبو الوفا","محمد عبد الله","عبد الله اليمني","محمد اليمني","أحمد اليمني","علي اليمني","عبد الله العراقي","محمد العراقي","أحمد العراقي","علي العراقي","عبد الله السوري","محمد السوري","عمر القزابري","عبد الرحمن بن موسى","العيون الكوشي","محمد الريسوني","ياسين الجزائري","حمزة بوديب","عبد العزيز سحيم","محمد مشفر","الدوكالي العالم","عبد الرحمن السويد","مصطفى غربي","محمد الغزواني","رشيد بلحاج","كمال قدة","وليد المهداوي","عبد الله المغربي","محمد المغربي","أحمد المغربي","علي المغربي","خالد المغربي","عبد الله الجزائري","محمد الجزائري","أحمد الجزائري","علي الجزائري","عبد الله التونسي","محمد التونسي","أحمد التونسي","عبد الله الليبي","محمد الليبي","أحمد الليبي","نورين محمد صديق","الزين محمد أحمد","محمد الأمين","محمد عبدي","عبد الله علي","إبراهيم بام","مصطفى أوزجان","فاتح سفراجيك","هوزي","عبد الله فقيه","قاري وحيد ظفر","مشتاق أحمد","شهريار برهيزكار","أحمد أبو القاسمي","محمد عبد الله الماليزي","عبد الرحمن عبد الله الماليزي","أحمد سليمان المالي","يوسف كونتي","محمد بيلو","عبد الرحمن سيسي","عبد الله السوداني","محمد السوداني","أحمد السوداني","علي السوداني","عبد الله الصومالي","محمد الصومالي","أحمد الصومالي","علي الصومالي","عبد الله النيجيري","محمد النيجيري","أحمد النيجيري","علي النيجيري","عبد الله السنغالي","محمد السنغالي","أحمد السنغالي","علي السنغالي","عبد الله التركي","محمد التركي","أحمد التركي","علي التركي"];
+const TOP_RECITER_NAMES=["عبد الله القرافي","محمد عبادة","حسن فهمي العدني","عمر بن ضياء الدين","يوسف الصقير"];
+function findRequestedReciter(name){
+  const key=normalizeArabic(name);
+  return state.reciters.find(r=>normalizeArabic(r.name||"")===key||normalizeArabic(r.name_latin||"")===key)
+    ||state.reciters.find(r=>normalizeArabic((r.name||"")+" "+(r.name_latin||"")).includes(key)&&key.length>5);
+}
+function orderedRequestedReciters(){
+  const seen=new Set(),rows=[];
+  for(const name of REQUESTED_RECITER_NAMES){
+    const reciter=findRequestedReciter(name);
+    if(!reciter)continue;
+    const id=reciter.code||reciter.slug;
+    if(!id||seen.has(id))continue;
+    seen.add(id);rows.push(reciter);
+  }
+  for(const reciter of state.reciters){const id=reciter.code||reciter.slug;if(id&&!seen.has(id)){seen.add(id);rows.push(reciter);}}
+  return rows;
+}
 function renderFeaturedReciters(){
   const box=$("#featuredReciters");if(!box)return;
-  const rows=state.reciters.slice(0,12);
-  box.innerHTML=rows.map(r=>'<button type="button" class="featured-reciter" data-code="'+escapeHtml(r.code||r.slug)+'">'+reciterAvatarMarkup(r,true)+'<strong>'+escapeHtml(r.name||r.name_latin||r.code)+'</strong></button>').join("");
-  box.querySelectorAll("[data-code]").forEach(button=>button.addEventListener("click",()=>{
+  const rows=TOP_RECITER_NAMES.map(name=>({name,reciter:findRequestedReciter(name)}));
+  box.innerHTML=rows.map(({name,reciter})=>{
+    const data=reciter||{name};
+    const inner=reciterAvatarMarkup(data,true)+'<strong>'+escapeHtml(name)+'</strong>'+(reciter?'':'<small class="muted">التسجيل غير متاح في المصدر حاليًا</small>');
+    return reciter
+      ?'<button type="button" class="featured-reciter" data-code="'+escapeHtml(reciter.code||reciter.slug)+'">'+inner+'</button>'
+      :'<div class="featured-reciter featured-reciter-unavailable" aria-disabled="true">'+inner+'</div>';
+  }).join("");
+  box.querySelectorAll("button[data-code]").forEach(button=>button.addEventListener("click",()=>{
     const reciter=state.reciters.find(r=>(r.code||r.slug)===button.dataset.code);if(!reciter)return;
     $("#reciterSearch").value=reciter.name||reciter.name_latin||"";
     renderReciterResults();
     const result=Array.from($("#reciterResults").querySelectorAll("[data-code]")).find(item=>item.dataset.code===button.dataset.code);
     if(result)result.click();
-    setAppView("player"); window.scrollTo({top:0,behavior:"instant"});
+    setAppView("player");window.scrollTo({top:0,behavior:"instant"});
   }));
 }
 function renderReciterResults(){
@@ -229,11 +254,11 @@ async function loadReciters(){
   try{
     const d=await api("/reciters?all=true&locale=ar");
     const rows=Array.isArray(d.data)?d.data:[];
-    state.reciters=Array.from(new Map(rows.filter(r=>r.code||r.slug).map(r=>[r.code||r.slug,r])).values())
-      .sort((a,b)=>(Number(b.recitation_count)||0)-(Number(a.recitation_count)||0)||String(a.name||"").localeCompare(String(b.name||""),"ar"));
+    state.reciters=Array.from(new Map(rows.filter(r=>r.code||r.slug).map(r=>[r.code||r.slug,r])).values());
+    state.reciters=orderedRequestedReciters();
     if(!state.reciters.length)throw new Error("قائمة القراء فارغة.");
     const countBox=$("#reciterCount");
-    if(countBox)countBox.textContent="إجمالي القراء المحمّلين: "+state.reciters.length+" قارئًا";
+    if(countBox){const found=REQUESTED_RECITER_NAMES.filter(name=>findRequestedReciter(name)).length;countBox.textContent="إجمالي القراء المحمّلين: "+state.reciters.length+" قارئًا · من قائمتك: "+found+"/"+REQUESTED_RECITER_NAMES.length;}
     select.innerHTML='<option value="">اختر القارئ من البحث</option>'+state.reciters.map(r=>'<option value="'+escapeHtml(r.code||r.slug)+'">'+escapeHtml(r.name||r.name_latin||r.code)+'</option>').join("");
     select.disabled=false;renderReciterResults();renderFeaturedReciters();
     $("#audioStatus").textContent="تم تحميل "+state.reciters.length+" قارئًا من فهرس MP3Quran. اكتب اسم القارئ للعثور عليه بسرعة.";
