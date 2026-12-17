@@ -5,15 +5,17 @@
   "description": "تطبيق القرآن الكريم للقراءة والاستماع والفهرسة",
   "scripts": {
     "build": "node scripts/build-web.js",
-    "check": "node --check app.js && node --check scripts/build-web.js"
+    "check": "node --check app.js && node --check scripts/build-web.js && node -e \"require('esbuild').buildSync({entryPoints:['app-bootstrap.js'],bundle:true,platform:'browser',write:false})\""
   },
   "dependencies": {
-    "@capacitor/core": "^8.0.0"
+    "@capacitor/core": "^8.0.0",
+    "@mediagrid/capacitor-native-audio": "^3.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.0.0",
     "@capacitor/android": "^8.0.0",
     "@capacitor/ios": "^8.0.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "esbuild": "^0.25.0"
   }
 }
