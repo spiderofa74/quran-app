@@ -9,7 +9,7 @@ async function way2quranApi(path){
 }
 
 const $=s=>document.querySelector(s);
-const state={surahs:[],currentSurah:null,currentAyahs:[],recitations:[],reciters:[],selectedReciter:null,ayahTimings:[],activeAudioAyah:0,audioSurah:0,nativeAudioActive:false,nativeAudioId:'quran-main',nativeAudioPoll:null,nativeAudioPollBusy:false,playerDuration:0,playerScreenOpen:false,autoNextBusy:false,playerSpeed:1,playerSleepTimer:null,divisions:{juz:[],hizb:[],rub:[]},bookmarks:JSON.parse(localStorage.getItem("quran-bookmarks")||"[]"),last:JSON.parse(localStorage.getItem("quran-last")||"null")};
+const state={surahs:[],currentSurah:null,currentAyahs:[],recitations:[],reciters:[],selectedReciter:null,ayahTimings:[],activeAudioAyah:0,audioSurah:0,nativeAudioActive:false,nativeAudioId:'quran-main',nativeAudioPoll:null,nativeAudioPollBusy:false,playerDuration:0,playerVolume:1,playerScreenOpen:false,autoNextBusy:false,playerSpeed:1,playerSleepTimer:null,divisions:{juz:[],hizb:[],rub:[]},bookmarks:JSON.parse(localStorage.getItem("quran-bookmarks")||"[]"),last:JSON.parse(localStorage.getItem("quran-last")||"null")};
 let reciterVisibleCount=60;
 async function api(path){const r=await fetch(API+path,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("تعذر تحميل البيانات ("+r.status+")");return r.json()}
 function setStatus(message,error=false){const el=$("#status");el.textContent=message;el.classList.toggle("error",error)}
@@ -568,6 +568,7 @@ async function startNativeAudio(url,reciterName,surahName){
   $("#nativeAudioTime").textContent="00:00";
   updatePlayerProgress(0,state.playerDuration);
   state.nativeAudioActive=true;
+  try{await plugin.setVolume({audioId:id,volume:state.playerVolume});}catch(_){}
   await plugin.play({audioId:id});
   syncPlayerButton(true);
   startNativeAudioClock();
@@ -639,7 +640,7 @@ async function playSelected(){
     }else{
       [audioData,timingResult,textResult]=await Promise.allSettled([
         api("/recitations/"+code+"/surahs/"+n),
-        api("/recitations/"+encodeURIComponent(code)+"/surahs/"+n+"/ayah-timings?all=true"),
+        api("/recitations/"+code.split("/").map(encodeURIComponent).join("/")+"/surahs/"+n+"/ayah-timings?all=true"),
         textPromise
       ]);
       url=audioData.status==="fulfilled"?audioData.value.data?.files?.original?.url:null;
@@ -649,7 +650,8 @@ async function playSelected(){
     if(!state.currentAyahs.length)throw new Error("تعذر تحميل نص الآيات لعرضها أثناء التلاوة.");
     state.audioSurah=n;state.activeAudioAyah=0;state.ayahTimings=[];
     if(timingResult?.status==="fulfilled"){
-      const rows=timingResult.value.data?.ayahs??timingResult.value.data?.timings??timingResult.value.data?.verses;
+      const timingData=timingResult.value.data??timingResult.value;
+      const rows=Array.isArray(timingData)?timingData:(timingData?.ayahs??timingData?.timings??timingData?.verses);
       state.ayahTimings=normalizeAyahTimings(rows);
     }
     const reciterName=state.selectedReciter?.name||state.selectedReciter?.name_latin||"قارئ";
@@ -720,11 +722,12 @@ $("#playerMoreButton").addEventListener("click",()=>$("#audioStatus").textConten
 $("#playerFavorite").addEventListener("click",()=>{const b=$("#playerFavorite");b.textContent=b.textContent==="☆"?"★":"☆";});
 $("#screenVolumeLevel").addEventListener("input",e=>{
   const volume=Math.max(0,Math.min(1,Number(e.target.value)));
+  state.playerVolume=volume;
   $("#audioPlayer").volume=volume;
   $("#audioPlayer").muted=volume===0;
   $("#screenVolumeValue").textContent=Math.round(volume*100)+"%";
   $("#screenVolume").textContent=volume===0?"◖×":"◖))";
-  if(state.nativeAudioActive)$("#audioStatus").textContent="مستوى صوت التلاوة الخلفية يُضبط من أزرار صوت الهاتف.";
+  if(state.nativeAudioActive){nativeAudioPlugin().setVolume({audioId:state.nativeAudioId,volume}).catch(error=>{$("#audioStatus").textContent="تعذر تغيير مستوى الصوت: "+(error.message||"")});}
 });
 $("#screenVolume").addEventListener("click",()=>{
   const slider=$("#screenVolumeLevel");
