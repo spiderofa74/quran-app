@@ -1,5 +1,6 @@
 name: Android APK
 # Rebuild after installing TypeScript for Capacitor configuration.
+# Trigger an Android APK build for the latest Quran app updates.
 on:
   push:
     branches: [main]
