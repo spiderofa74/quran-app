@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102c27">
+  <meta name="description" content="المصحف الشريف — قراءة واستماع وورد يومي">
+  <title>المصحف الشريف</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="المصحف الشريف">
+      <span class="brand-mark" aria-hidden="true">۞</span>
+      <span><strong>المصحف الشريف</strong><small>رفيق تلاوتك كل يوم</small></span>
+    </a>
+    <button class="icon-button" id="themeButton" type="button" aria-label="تبديل المظهر">◐</button>
+  </header>
+
+  <main class="page">
+    <section class="welcome">
+      <p class="eyebrow">السَّلَامُ عَلَيْكُمْ</p>
+      <h1>افتح قلبك للقرآن</h1>
+      <p>مساحة هادئة للقراءة والاستماع والتدبّر.</p>
+    </section>
+
+    <section class="continue-card" aria-labelledby="continueTitle">
+      <div>
+        <span class="eyebrow">متابعة القراءة</span>
+        <h2 id="continueTitle">ابدأ رحلتك</h2>
+        <p id="lastRead">سيظهر موضع قراءتك الأخير هنا.</p>
+      </div>
+      <span class="ornament" aria-hidden="true">۞</span>
+    </section>
+
+    <section class="section-heading">
+      <div><span class="eyebrow">تصفّح المصحف</span><h2>القرآن الكريم</h2></div>
+      <span class="count">١١٤ سورة</span>
+    </section>
+
+    <label class="search-box">
+      <span aria-hidden="true">⌕</span>
+      <input id="searchInput" type="search" placeholder="ابحث باسم السورة..." autocomplete="off">
+    </label>
+
+    <section id="surahList" class="surah-list" aria-live="polite">
+      <div class="empty-state">سيتم عرض السور بعد ربط مصدر المصحف الموثوق.</div>
+    </section>
+
+    <section class="audio-card">
+      <div class="audio-icon" aria-hidden="true">♫</div>
+      <div><span class="eyebrow">التلاوات الصوتية</span><h2>استمع إلى قرّائك المفضلين</h2><p>قراء من مصر والمملكة العربية السعودية.</p></div>
+    </section>
+  </main>
+
+  <footer>اللهم اجعل القرآن ربيع قلوبنا</footer>
+  <script src="./app.js" defer></script>
+</body>
+</html>
