@@ -19,7 +19,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm install
-      - run: python3 -m pip install --user pillow
+      - run: python3 -m pip install --user --break-system-packages pillow
       - run: python3 scripts/generate-icons.py
       - run: npm run check
       - run: npm run build
