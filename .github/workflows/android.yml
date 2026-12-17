@@ -1,4 +1,5 @@
 name: Android APK
+# Rebuild after fixing the JavaScript syntax check.
 on:
   push:
     branches: [main]
