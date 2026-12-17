@@ -523,7 +523,7 @@ function startNativeAudioClock(){
       updatePlayerProgress(seconds,state.playerDuration);
     }catch(_){}
     finally{state.nativeAudioPollBusy=false}
-  },1200);
+  },300);
 }
 function formatAudioTime(seconds){
   const value=Math.max(0,Math.floor(Number(seconds)||0));
@@ -548,22 +548,29 @@ async function startNativeAudio(url,reciterName,surahName){
   });
   await plugin.onAudioEnd({audioId:id},()=>{
     state.nativeAudioActive=false;
+    if(state.nativeAudioPoll){clearInterval(state.nativeAudioPoll);state.nativeAudioPoll=null;}
     syncPlayerButton(false);
     playNextSurahAfterEnd().catch(error=>$("#audioStatus").textContent="انتهت السورة، وتعذر تشغيل التالية: "+(error.message||""));
   });
+  let markAudioReady;
+  const audioReady=new Promise(resolve=>{markAudioReady=resolve;});
+  await plugin.onAudioReady({audioId:id},()=>markAudioReady());
   await plugin.initialize({audioId:id});
-  state.nativeAudioActive=true;
-  $("#audioPlayer").hidden=true;
-  $("#nativeAudioControls").hidden=false;
-  await plugin.play({audioId:id});
-  syncPlayerButton(true);
-  startNativeAudioClock();
+  await Promise.race([audioReady,new Promise(resolve=>setTimeout(resolve,10000))]);
   try{
     const duration=await plugin.getDuration({audioId:id});
     state.playerDuration=Math.max(0,Number(duration.duration)||0);
-    $("#nativeAudioSeek").max=String(Math.max(1,state.playerDuration));
-    updatePlayerProgress(0,state.playerDuration);
   }catch(_){state.playerDuration=0;}
+  $("#audioPlayer").hidden=true;
+  $("#nativeAudioControls").hidden=false;
+  $("#nativeAudioSeek").max=String(Math.max(1,state.playerDuration));
+  $("#nativeAudioSeek").value="0";
+  $("#nativeAudioTime").textContent="00:00";
+  updatePlayerProgress(0,state.playerDuration);
+  state.nativeAudioActive=true;
+  await plugin.play({audioId:id});
+  syncPlayerButton(true);
+  startNativeAudioClock();
   return true;
 }
 async function toggleNativeAudio(){
@@ -662,10 +669,12 @@ async function playSelected(){
         $("#audioStatus").textContent="تعذر تشغيل الخدمة الخلفية؛ تم التحويل للمشغّل العادي. "+(nativeError.message||"");
       }
     }
-    const player=$("#audioPlayer");player.src=url;player.load();
+    const player=$("#audioPlayer");
+    player.addEventListener("loadedmetadata",()=>updatePlayerProgress(player.currentTime,player.duration),{once:true});
+    player.addEventListener("durationchange",()=>updatePlayerProgress(player.currentTime,player.duration));
+    player.src=url;player.load();
     await player.play();
     syncPlayerButton(true);
-    player.addEventListener("loadedmetadata",()=>updatePlayerProgress(0,player.duration),{once:true});
     setAudioStatusWithCredit(state.ayahTimings.length?"التلاوة تعمل؛ ستتغير الآية تلقائيًا مع صوت القارئ.":"التلاوة تعمل، لكن التوقيت المتزامن غير متاح لهذا التسجيل؛ يمكنك التنقل يدويًا بين الآيات.",credit);
   }catch(e){$("#audioStatus").textContent=e.message||"تعذر تشغيل التلاوة."}
 }
