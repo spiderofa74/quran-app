@@ -4,7 +4,25 @@ const state={surahs:[],currentSurah:null,recitations:[],bookmarks:JSON.parse(loc
 async function api(path){const r=await fetch(API+path,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("تعذر تحميل البيانات ("+r.status+")");return r.json()}
 function setStatus(message,error=false){const el=$("#status");el.textContent=message;el.classList.toggle("error",error)}
 function safeText(value){return String(value??"")}
-function renderSurahs(){const q=$("#searchInput").value.trim().toLocaleLowerCase("ar");const rows=state.surahs.filter(s=>safeText(s.name).toLocaleLowerCase("ar").includes(q)||String(s.number).includes(q));$("#surahCount").textContent=state.surahs.length?state.surahs.length+" سورة":"—";$("#surahList").innerHTML=rows.map(s=>'<button class="surah-item" data-surah="'+s.number+'"><span class="surah-number">'+s.number+'</span><span class="surah-name">'+escapeHtml(s.name)+'<span class="surah-detail">'+(s.revelation==="makki"?"مكية":"مدنية")+" · "+(s.ayah_count||"")+" آية</span></span><span aria-hidden="true">‹</span></button>').join("")||'<p class="muted">لا توجد نتائج مطابقة.</p>';$("#surahList").querySelectorAll("[data-surah]").forEach(b=>b.addEventListener("click",()=>openSurah(Number(b.dataset.surah))))}
+function renderSurahs(){
+  const q = $("#searchInput").value.trim().toLocaleLowerCase("ar");
+  const rows = state.surahs.filter(s =>
+    safeText(s.name).toLocaleLowerCase("ar").includes(q) || String(s.number).includes(q)
+  );
+  $("#surahCount").textContent = state.surahs.length ? state.surahs.length + " سورة" : "—";
+  const html = rows.map(s => `<button class="surah-item" data-surah="${s.number}">
+    <span class="surah-number">${s.number}</span>
+    <span class="surah-name">${escapeHtml(s.name)}
+      <span class="surah-detail">${s.revelation === "makki" ? "مكية" : "مدنية"} · ${s.ayah_count || ""} آية</span>
+    </span><span aria-hidden="true">‹</span>
+  </button>`).join("");
+  $("#surahList").innerHTML = html || '<p class="muted">لا توجد نتائج مطابقة.</p>';
+  $("#surahList").querySelectorAll("[data-surah]").forEach(button => {
+    button.addEventListener("click", () => {
+      openSurah(Number(button.dataset.surah));
+    });
+  });
+}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function textAyahs(data){const root=data?.data??data;const rows=root?.ayahs??root?.text?.ayahs??[];if(!Array.isArray(rows))return[];return rows.map(row=>{if(Array.isArray(row)&&Array.isArray(row[1]))return {number:row[0],text:row[1].map(w=>Array.isArray(w)?w[1]:String(w)).join(" ")};if(Array.isArray(row))return {number:row[0],text:row.slice(1).join(" ")};return {number:row.number,text:row.text??row.uthmani??""}}).filter(x=>x.text)}
 async function openSurah(n){const s=state.surahs.find(x=>x.number===n);if(!s)return;$("#reader").classList.remove("hidden");$("#readerTitle").textContent=s.name;$("#readerMeta").textContent=(s.revelation==="makki"?"مكية":"مدنية")+" · "+s.ayah_count+" آية";$("#ayahText").innerHTML='<p class="muted">جارٍ تحميل نص السورة…</p>';state.currentSurah=n;state.last={number:n,name:s.name};localStorage.setItem("quran-last",JSON.stringify(state.last));updateContinue();$("#reader").scrollIntoView({behavior:"smooth",block:"start"});try{const data=await api("/surahs/"+n+"/text?coordinates=hafs");const ayahs=textAyahs(data);if(!ayahs.length)throw new Error("لم يصل نص السورة بالتنسيق المتوقع");$("#ayahText").innerHTML=ayahs.map(a=>'<span class="ayah">'+escapeHtml(a.text)+' <span class="ayah-marker">'+a.number+'</span> </span>').join("");$("#saveBookmark").textContent=state.bookmarks.some(b=>b.number===n)?"★ محفوظ":"☆ حفظ الموضع"}catch(e){$("#ayahText").innerHTML='<p class="muted">تعذر تحميل النص الآن. تحقق من الاتصال ثم أعد المحاولة.</p>';setStatus(e.message,true)}}
