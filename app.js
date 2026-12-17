@@ -9,7 +9,7 @@ async function way2quranApi(path){
 }
 
 const $=s=>document.querySelector(s);
-const state={surahs:[],currentSurah:null,currentAyahs:[],recitations:[],reciters:[],selectedReciter:null,ayahTimings:[],activeAudioAyah:0,audioSurah:0,nativeAudioActive:false,nativeAudioId:'quran-main',nativeAudioPoll:null,nativeAudioPollBusy:false,playerDuration:0,playerVolume:1,playerScreenOpen:false,autoNextBusy:false,playerSpeed:1,playerSleepTimer:null,divisions:{juz:[],hizb:[],rub:[]},bookmarks:JSON.parse(localStorage.getItem("quran-bookmarks")||"[]"),last:JSON.parse(localStorage.getItem("quran-last")||"null")};
+const state={surahs:[],currentSurah:null,currentAyahs:[],recitations:[],reciters:[],selectedReciter:null,ayahTimings:[],activeAudioAyah:0,audioSurah:0,nativeAudioActive:false,nativeAudioId:'quran-main',nativeAudioPoll:null,nativeAudioPollBusy:false,playerDuration:0,playerVolume:1,playerScreenOpen:false,autoNextBusy:false,playerSpeed:1,playerSleepTimer:null,currentAudioUrl:"",repeatCurrentSurah:false,divisions:{juz:[],hizb:[],rub:[]},bookmarks:JSON.parse(localStorage.getItem("quran-bookmarks")||"[]"),last:JSON.parse(localStorage.getItem("quran-last")||"null")};
 let reciterVisibleCount=60;
 async function api(path){const r=await fetch(API+path,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("تعذر تحميل البيانات ("+r.status+")");return r.json()}
 function setStatus(message,error=false){const el=$("#status");el.textContent=message;el.classList.toggle("error",error)}
@@ -633,6 +633,7 @@ async function playSelected(){
       url=audioData.status==="fulfilled"?audioData.value.data?.files?.original?.url:null;
     }
     if(!url)throw new Error("لا تتوفر هذه السورة ضمن تسجيل القارئ المختار.");
+    state.currentAudioUrl=url;
     if(textResult.status==="fulfilled"&&!textResult.value.cached)state.currentAyahs=textAyahs(textResult.value);
     if(!state.currentAyahs.length)throw new Error("تعذر تحميل نص الآيات لعرضها أثناء التلاوة.");
     state.audioSurah=n;state.activeAudioAyah=0;state.ayahTimings=[];
@@ -684,7 +685,7 @@ $("#audioPlayer").addEventListener("timeupdate",()=>{
 });
 $("#audioPlayer").addEventListener("play",()=>syncPlayerButton(true));
 $("#audioPlayer").addEventListener("pause",()=>syncPlayerButton(false));
-$("#audioPlayer").addEventListener("ended",()=>playNextSurahAfterEnd().catch(error=>$("#audioStatus").textContent="انتهت السورة، وتعذر تشغيل التالية: "+(error.message||"")));
+$("#audioPlayer").addEventListener("ended",()=>{if(state.repeatCurrentSurah){$("#audioPlayer").currentTime=0;$("#audioPlayer").play().catch(()=>{});return}playNextSurahAfterEnd().catch(error=>$("#audioStatus").textContent="انتهت السورة، وتعذر تشغيل التالية: "+(error.message||""))});
 $("#nativeAudioToggle").addEventListener("click",toggleNativeAudio);
 $("#closeAudioScreen").addEventListener("click",()=>closeAudioScreen(true));
 window.addEventListener("popstate",()=>{if(state.playerScreenOpen)closeAudioScreen(false)});
@@ -705,7 +706,98 @@ $("#screenSleep").addEventListener("click",()=>{
   state.playerSleepTimer=setTimeout(()=>{if(state.nativeAudioActive)nativeAudioPlugin().pause({audioId:state.nativeAudioId}).catch(()=>{});else $("#audioPlayer").pause();syncPlayerButton(false);state.playerSleepTimer=null;$("#screenSleep").textContent="☾";},minutes*60*1000);
   $("#screenSleep").textContent="30د";$("#audioStatus").textContent="سيتوقف الصوت بعد 30 دقيقة.";
 });
-$("#playerMoreButton").addEventListener("click",()=>$("#audioStatus").textContent="القرآن الكريم — استخدم سهم الرجوع للعودة إلى التطبيق.");
+
+$("#playerMoreButton").addEventListener("click",()=>{
+  const menu=$("#playerOptionsMenu");
+  if(menu)menu.hidden=!menu.hidden;
+});
+$("#playerOptionsMenu").addEventListener("click",async e=>{
+  const action=e.target.closest("[data-player-action]")?.dataset.playerAction;
+  if(!action)return;
+  $("#playerOptionsMenu").hidden=true;
+  const reciter=$("#screenReciterName").textContent||"قارئ القرآن الكريم";
+  const surah=$("#screenSurahName").textContent||"السورة الحالية";
+  if(action==="reciter-info"){alert("القارئ: "+reciter);return}
+  if(action==="surah-info"){
+    const row=state.surahs.find(x=>x.number===state.audioSurah);
+    alert("السورة: "+surah+"\\nعدد الآيات: "+(row?.ayah_count??"غير متاح")+"\\nترتيبها في المصحف: "+(state.audioSurah||"—"));
+    return;
+  }
+  if(action==="share"){
+    if(!state.currentAudioUrl){$("#audioStatus").textContent="لا يوجد رابط تلاوة للمشاركة.";return}
+    try{
+      if(navigator.share)await navigator.share({title:surah+" - "+reciter,text:"تلاوة "+surah+" بصوت "+reciter,url:state.currentAudioUrl});
+      else if(navigator.clipboard){await navigator.clipboard.writeText(state.currentAudioUrl);$("#audioStatus").textContent="تم نسخ رابط التلاوة."}
+      else $("#audioStatus").textContent="المشاركة غير متاحة على هذا الجهاز.";
+    }catch(error){if(error?.name!=="AbortError")$("#audioStatus").textContent="تعذرت مشاركة التلاوة."}
+    return;
+  }
+  if(action==="sleep"){$("#screenSleep").click();return}
+  if(action==="choose-surah"){
+    closeAudioScreen(true);
+    $("#audioSurahSelect").focus();
+    $("#audioSurahSelect").click();
+    return;
+  }
+  if(action==="repeat"){
+    state.repeatCurrentSurah=!state.repeatCurrentSurah;
+    const button=$("#repeatCurrentSurah");
+    button.textContent=state.repeatCurrentSurah?"إيقاف تكرار السورة":"تكرار السورة";
+    $("#audioStatus").textContent=state.repeatCurrentSurah?"سيتم تكرار السورة الحالية عند انتهائها.":"تم إيقاف تكرار السورة.";
+    return;
+  }
+  if(action==="download"){await downloadCurrentSurah();return}
+});
+async function downloadCurrentSurah(){
+  const url=state.currentAudioUrl;
+  if(!url){$("#audioStatus").textContent="اختر قارئًا وسورة أولًا.";return}
+  if(url.includes("youtube")||state.recitations.find(r=>r.code===$("#recitationSelect").value)?.source==="youtube"){
+    $("#audioStatus").textContent="تحميل تسجيلات YouTube غير متاح من داخل التطبيق.";
+    return;
+  }
+  const surahName=$("#screenSurahName").textContent||"surah";
+  const reciterName=$("#screenReciterName").textContent||"reciter";
+  const safeName=value=>String(value).replace(/[\\/:*?"<>|]/g,"-").trim().replace(/\\s+/g,"_");
+  const path="Quran/Downloads/"+safeName(surahName)+"_"+safeName(reciterName)+".mp3";
+  const fs=window.QuranFileSystem;
+  const button=$("#downloadSurahButton");
+  button.disabled=true;
+  button.textContent="جارٍ التحميل…";
+  $("#audioStatus").textContent="جارٍ تحميل السورة إلى الجهاز…";
+  let listener=null;
+  try{
+    if(fs?.Filesystem){
+      listener=await fs.Filesystem.addListener("progress",event=>{
+        if(event?.lengthComputable&&event.total>0){
+          const percent=Math.min(100,Math.round(event.bytes/event.total*100));
+          $("#audioStatus").textContent="جارٍ تحميل السورة… "+percent+"%";
+          button.textContent=percent+"%";
+        }
+      });
+      await fs.Filesystem.mkdir({path:"Quran/Downloads",directory:fs.Directory.Documents,recursive:true}).catch(()=>{});
+      const result=await fs.Filesystem.downloadFile({url,path,directory:fs.Directory.Documents,progress:true});
+      $("#audioStatus").textContent="اكتمل التحميل. حُفظ الملف في Documents/Quran/Downloads.";
+      button.textContent="تم التحميل ✓";
+      return result;
+    }
+    const response=await fetch(url);
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    const blob=await response.blob();
+    const objectUrl=URL.createObjectURL(blob);
+    const anchor=document.createElement("a");
+    anchor.href=objectUrl;anchor.download=path.split("/").pop();document.body.appendChild(anchor);anchor.click();anchor.remove();
+    setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
+    $("#audioStatus").textContent="بدأ تنزيل السورة.";
+  }catch(error){
+    $("#audioStatus").textContent="تعذر حفظ السورة على الجهاز: "+(error.message||"تحقق من مساحة التخزين والاتصال.");
+    button.textContent="إعادة المحاولة";
+  }finally{
+    if(listener)listener.remove();
+    button.disabled=false;
+    if(button.textContent==="جارٍ التحميل…")button.textContent="تحميل السورة";
+  }
+}
+
 $("#playerFavorite").addEventListener("click",()=>{const b=$("#playerFavorite");b.textContent=b.textContent==="☆"?"★":"☆";});
 $("#screenVolumeLevel").addEventListener("input",e=>{
   const volume=Math.max(0,Math.min(1,Number(e.target.value)));
