@@ -187,19 +187,24 @@ async function loadSurahs(){
     const sel=$("#audioSurahSelect");sel.innerHTML='<option value="">اختر السورة</option>'+state.surahs.map(s=>'<option value="'+s.number+'">'+s.number+" - "+escapeHtml(s.name)+"</option>").join("");
   }catch(e){setStatus(e.message||"تعذر الاتصال ببيانات السور. تحقق من الإنترنت وحاول مجددًا.",true);$("#surahList").innerHTML='<p class="muted">لم نتمكن من تحميل قائمة موثوقة حاليًا.</p>'}
 }
+function reciterPhoto(reciter){
+  return reciter?.image_url||reciter?.image||reciter?.photo||reciter?.avatar_url||reciter?.thumbnail||"";
+}
+function reciterAvatarMarkup(reciter,large=false){
+  const photo=reciterPhoto(reciter),name=reciter?.name||reciter?.name_latin||"قارئ";
+  return photo?'<span class="reciter-avatar'+(large?' reciter-avatar-large':'')+'"><img src="'+escapeHtml(photo)+'" alt="صورة '+escapeHtml(name)+'" loading="lazy" referrerpolicy="no-referrer"></span>':'<span class="reciter-avatar'+(large?' reciter-avatar-large':'')+' reciter-avatar-fallback">ق</span>';
+}
 function renderReciterResults(){
   const q=normalizeArabic($("#reciterSearch").value);
   const rows=state.reciters.filter(r=>!q||normalizeArabic((r.name||"")+" "+(r.name_latin||"")).includes(q)).slice(0,40);
   const box=$("#reciterResults");
-  box.innerHTML=rows.map(r=>'<button type="button" class="reciter-result" data-code="'+escapeHtml(r.code||r.slug)+'"><span class="reciter-avatar">ق</span><span><strong>'+escapeHtml(r.name||r.name_latin||r.code)+'</strong><small>'+escapeHtml(r.name_latin||"قارئ قرآن")+'</small></span><span class="reciter-arrow">‹</span></button>').join("")||'<p class="muted small">لا توجد نتائج مطابقة لاسم القارئ.</p>';
+  box.innerHTML=rows.map(r=>'<button type="button" class="reciter-result" data-code="'+escapeHtml(r.code||r.slug)+'">'+reciterAvatarMarkup(r)+'<span class="reciter-card-copy"><strong>'+escapeHtml(r.name||r.name_latin||r.code)+'</strong><small>'+escapeHtml(r.name_latin||"قارئ قرآن")+'</small></span><span class="reciter-arrow">‹</span></button>').join("")||'<p class="muted small">لا توجد نتائج مطابقة لاسم القارئ.</p>';
   box.querySelectorAll("[data-code]").forEach(button=>button.addEventListener("click",()=>{
     const reciter=state.reciters.find(r=>(r.code||r.slug)===button.dataset.code);if(!reciter)return;
-    state.selectedReciter=reciter;
-    $("#reciterSelect").value=reciter.code||reciter.slug;
-    $("#reciterSearch").value=reciter.name||reciter.name_latin||"";
-    $("#reciterResults").innerHTML='<div class="selected-reciter"><span class="reciter-avatar">ق</span><strong>'+escapeHtml(reciter.name||reciter.name_latin||reciter.code)+'</strong><button id="changeReciter" type="button" class="outline-button">تغيير</button></div>';
-    $("#changeReciter").addEventListener("click",()=>{$("#reciterSearch").value="";renderReciterResults();$("#reciterSearch").focus()});
-    loadRecitations(reciter.code||reciter.slug);
+    state.selectedReciter=reciter;$("#reciterSelect").value=reciter.code||reciter.slug;$("#reciterSearch").value=reciter.name||reciter.name_latin||"";
+    $("#reciterResults").innerHTML='<div class="selected-reciter">'+reciterAvatarMarkup(reciter,true)+'<span class="selected-reciter-copy"><strong>'+escapeHtml(reciter.name||reciter.name_latin||reciter.code)+'</strong><small>القارئ المحدد</small></span><button id="changeReciter" type="button" class="outline-button">تغيير</button></div>';
+    const photo=reciterPhoto(reciter),art=$("#playerReciterImage");if(art){art.src=photo||"./icon-512.png";art.alt=photo?"صورة "+(reciter.name||"القارئ"):"شعار القرآن الكريم";}
+    $("#changeReciter").addEventListener("click",()=>{$("#reciterSearch").value="";renderReciterResults();$("#reciterSearch").focus()});loadRecitations(reciter.code||reciter.slug);
   }));
 }
 async function loadReciters(){
@@ -216,11 +221,16 @@ async function loadReciters(){
     $("#audioStatus").textContent="تم تحميل "+state.reciters.length+" قارئًا من فهرس MP3Quran. اكتب اسم القارئ للعثور عليه بسرعة.";
   }catch(e){$("#audioStatus").textContent="تعذر تحميل القراء: "+(e.message||"");$("#reciterResults").textContent="تعذر تحميل القائمة؛ تحقق من الاتصال."}
 }
+function recitationTitle(r){const names=(r.riwayahs||[]).map(x=>x.name||x.code).filter(Boolean);return names.join("، ")||r.name||r.style||r.code||"تلاوة";}
+function renderRecitationCards(){
+  const box=$("#recitationOptions");if(!box)return;
+  box.innerHTML=state.recitations.map(r=>'<button type="button" class="recitation-card" data-code="'+escapeHtml(r.code)+'"><span class="recitation-symbol">۞</span><span class="recitation-card-copy"><strong>'+escapeHtml(recitationTitle(r))+'</strong><small>'+escapeHtml(({murattal:"مرتّل",mujawwad:"مجوّد",muallim:"معلّم"}[r.style]||r.style||"تلاوة قرآنية"))+'</small></span><span class="recitation-check">○</span></button>').join("")||'<p class="muted small">لا توجد روايات أو تلاوات مسجلة لهذا القارئ.</p>';
+  box.querySelectorAll("[data-code]").forEach(button=>button.addEventListener("click",()=>{const code=button.dataset.code;$("#recitationSelect").value=code;box.querySelectorAll(".recitation-card").forEach(card=>{const active=card.dataset.code===code;card.classList.toggle("is-selected",active);card.querySelector(".recitation-check").textContent=active?"●":"○"});$("#audioStatus").textContent="تم اختيار "+button.querySelector("strong").textContent+". اختر السورة لبدء الاستماع.";if($("#audioSurahSelect").value)playSelected()}));
+}
 async function loadRecitations(code){
-  const sel=$("#recitationSelect");sel.disabled=true;sel.innerHTML='<option value="">جارٍ التحميل…</option>';
-  try{const d=await api("/recitations?reciter="+encodeURIComponent(code)+"&all=true&locale=ar");state.recitations=Array.isArray(d.data)?d.data:[];
-    sel.innerHTML='<option value="">اختر الرواية أو التلاوة</option>'+state.recitations.map(r=>'<option value="'+escapeHtml(r.code)+'">'+escapeHtml((r.riwayahs||[]).map(x=>x.name||x.code).join("، ")||r.style||r.code)+" · "+escapeHtml(r.style||"")+"</option>").join("");sel.disabled=false;
-  }catch(e){sel.innerHTML='<option value="">تعذر تحميل الروايات</option>';$("#audioStatus").textContent=e.message}
+  const sel=$("#recitationSelect");sel.disabled=true;sel.innerHTML='<option value="">جارٍ التحميل…</option>';$("#recitationOptions").innerHTML='<p class="muted small">جارٍ تحميل الروايات والتلاوات…</p>';
+  try{const d=await api("/recitations?reciter="+encodeURIComponent(code)+"&all=true&locale=ar");state.recitations=Array.isArray(d.data)?d.data:[];sel.innerHTML='<option value="">اختر الرواية أو التلاوة</option>'+state.recitations.map(r=>'<option value="'+escapeHtml(r.code)+'">'+escapeHtml(recitationTitle(r))+" · "+escapeHtml(r.style||"")+"</option>").join("");sel.disabled=false;renderRecitationCards();}
+  catch(e){sel.innerHTML='<option value="">تعذر تحميل الروايات</option>';$("#recitationOptions").textContent="تعذر تحميل الروايات؛ تحقق من الاتصال.";$("#audioStatus").textContent=e.message}
 }
 function showAudioAyah(number){
   const ayah=state.currentAyahs.find((a,i)=>(Number(a.number)||i+1)===number)||state.currentAyahs[number-1];
@@ -245,6 +255,7 @@ function showAudioAyah(number){
 function openAudioScreen(reciterName,surahName){
   $("#screenReciterName").textContent=reciterName||"قارئ القرآن الكريم";
   $("#screenSurahName").textContent=surahName||"القرآن الكريم";
+  const artwork=$("#playerReciterImage"),photo=reciterPhoto(state.selectedReciter);if(artwork){artwork.src=photo||"./icon-512.png";artwork.alt=photo?"صورة "+(reciterName||"القارئ"):"شعار القرآن الكريم";}
   $("#audioPlayerScreen").hidden=false;
   document.body.classList.add("player-screen-open");
   state.playerScreenOpen=true;
@@ -421,7 +432,7 @@ $("#themeButton").addEventListener("click",()=>{document.body.classList.toggle("
 $("#continueButton").addEventListener("click",()=>state.last&&openSurah(state.last.number,state.last.ayah||1));
 $("#reciterSearch").addEventListener("input",renderReciterResults);
 $("#reciterSelect").addEventListener("change",e=>e.target.value?loadRecitations(e.target.value):($("#recitationSelect").disabled=true));
-$("#recitationSelect").addEventListener("change",playSelected);
+$("#recitationSelect").addEventListener("change",()=>{const code=$("#recitationSelect").value;$("#recitationOptions").querySelectorAll(".recitation-card").forEach(card=>{const active=card.dataset.code===code;card.classList.toggle("is-selected",active);card.querySelector(".recitation-check").textContent=active?"●":"○"});if(code&&$("#audioSurahSelect").value)playSelected()});
 $("#audioSurahSelect").addEventListener("change",()=>{if($("#recitationSelect").value)playSelected()});
 $("#audioPlayer").addEventListener("timeupdate",()=>{
   syncAudioAyah();
