@@ -37,7 +37,12 @@ async function openSurah(n,targetAyah=1){
   }catch(e){$("#ayahText").innerHTML='<p class="muted">تعذر تحميل النص الآن. تحقق من الاتصال ثم أعد المحاولة.</p>';setStatus(e.message,true)}
 }
 function normalizeArabic(value){
-  return String(value||"").normalize("NFD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").toLocaleLowerCase("ar").trim();
+  return String(value||"").normalize("NFKD")
+    .replace(/\p{M}/gu,"")
+    .replace(/[\u0640\u06DD\u06DE\u06E9]/g," ")
+    .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[^\p{L}\p{N}]+/gu," ").toLocaleLowerCase("ar").trim().replace(/\s+/g," ");
 }
 function searchAyah(){
   const raw=$("#ayahSearchInput").value.trim();
@@ -70,29 +75,36 @@ function searchAyah(){
 }
 
 async function loadFullQuranIndex(){
-  const cached=localStorage.getItem("quran-search-index-v1");
-  if(cached){try{const rows=JSON.parse(cached);if(Array.isArray(rows)&&rows.length>=6000)return rows;}catch(_){}}
-  const status=$("#globalAyahSearchStatus");
-  status.textContent="يتم تجهيز فهرس البحث في آيات القرآن لأول مرة…";
-  const all=[];
-  const concurrency=8;
+  const cacheKey="quran-search-index-v2";
+  const cached=localStorage.getItem(cacheKey);
+  if(cached){try{const rows=JSON.parse(cached);if(Array.isArray(rows)&&rows.length===6236&&rows.every(r=>r.normalized))return rows;}catch(_){}}
+  const status=$("#globalAyahSearchStatus"),all=[];
+  const concurrency=4;
   for(let start=1;start<=114;start+=concurrency){
     const batch=Array.from({length:Math.min(concurrency,115-start)},(_,i)=>start+i);
     const loaded=await Promise.all(batch.map(async n=>{
-      const data=await api("/surahs/"+n+"/text?coordinates=hafs");
-      return {surah:n,ayahs:textAyahs(data)};
+      let lastError;
+      for(let attempt=0;attempt<2;attempt++){
+        try{
+          const data=await api("/surahs/"+n+"/text?coordinates=hafs");
+          const ayahs=textAyahs(data);
+          if(!ayahs.length)throw new Error("نص السورة "+n+" فارغ أو غير مفهوم.");
+          return {surah:n,ayahs};
+        }catch(error){lastError=error;if(attempt===0)await new Promise(resolve=>setTimeout(resolve,700));}
+      }
+      throw lastError;
     }));
     for(const item of loaded){
       const surah=state.surahs.find(s=>s.number===item.surah);
       for(let i=0;i<item.ayahs.length;i++){
-        const ayah=item.ayahs[i];
-        all.push({surah:item.surah,ayah:Number(ayah.number)||i+1,text:ayah.text,name:surah?.name||""});
+        const a=item.ayahs[i],number=Number(a.number)||i+1,normalized=normalizeArabic(a.text);
+        all.push({surah:item.surah,ayah:number,text:a.text,normalized,name:surah?.name||""});
       }
     }
-    status.textContent="جارٍ تجهيز فهرس الآيات… "+Math.min(114,start+concurrency-1)+" من 114 سورة.";
+    status.textContent="جارٍ تجهيز فهرس الآيات… تم تحميل "+all.length+" آية.";
   }
-  if(all.length<6000)throw new Error("لم يكتمل تحميل نص القرآن؛ لم يتم اعتماد فهرس ناقص.");
-  try{localStorage.setItem("quran-search-index-v1",JSON.stringify(all));}catch(_){}
+  if(all.length!==6236)throw new Error("لم يكتمل فهرس البحث: تم تحميل "+all.length+" من 6236 آية فقط.");
+  try{localStorage.setItem(cacheKey,JSON.stringify(all));}catch(_){}
   return all;
 }
 async function searchAllAyahs(){
@@ -109,8 +121,8 @@ async function searchAllAyahs(){
   if(normalizeArabic(raw).length<2){status.textContent="اكتب حرفين على الأقل للبحث في الآيات.";return;}
   const button=$("#globalAyahSearchButton");button.disabled=true;
   try{
-    const index=await loadFullQuranIndex(), query=normalizeArabic(raw);
-    const matches=index.filter(row=>normalizeArabic(row.text).includes(query));
+    const index=await loadFullQuranIndex(),query=normalizeArabic(raw),compact=query.replace(/\s/g,"");
+    const matches=index.filter(row=>row.normalized.includes(query)||row.normalized.replace(/\s/g,"").includes(compact));
     if(!matches.length){status.textContent="لم يتم العثور على آيات تحتوي هذه العبارة.";return;}
     status.textContent="تم العثور على "+matches.length+" آية مطابقة. اضغط على النتيجة لفتح موضعها.";
     results.innerHTML=matches.slice(0,50).map(row=>'<button type="button" class="ayah-result" data-surah="'+row.surah+'" data-ayah="'+row.ayah+'"><strong>'+escapeHtml(row.name)+' — الآية '+row.ayah+'</strong><span>'+escapeHtml(row.text)+'</span></button>').join("");
@@ -177,20 +189,21 @@ async function loadReciters(){
       api("/reciters?country=SA&all=true&locale=ar"),
       api("/reciters?all=true&locale=ar")
     ]);
-    const eg=results[0].status==="fulfilled"?unique(getRows(results[0].value)):[];
-    const sa=results[1].status==="fulfilled"?unique(getRows(results[1].value)):[];
+    const sortRows=rows=>rows.sort((a,b)=>(Number(b.recitation_count)||0)-(Number(a.recitation_count)||0)||String(a.name||"").localeCompare(String(b.name||""),"ar"));
+    const eg=sortRows(unique(results[0].status==="fulfilled"?getRows(results[0].value):[]));
+    const sa=sortRows(unique(results[1].status==="fulfilled"?getRows(results[1].value):[]));
     if(results[2].status!=="fulfilled")throw new Error("تعذر تحميل قائمة القراء الكاملة من المصدر.");
-    const all=unique(getRows(results[2].value));
+    const all=sortRows(unique(getRows(results[2].value)));
     if(!all.length)throw new Error("لم يُرجع مصدر التلاوات أي قارئ.");
-    const egCodes=new Set(eg.map(r=>r.code||r.slug));
-    const saCodes=new Set(sa.map(r=>r.code||r.slug));
+    const egCodes=new Set(eg.map(r=>r.code||r.slug)),saCodes=new Set(sa.map(r=>r.code||r.slug));
     const other=all.filter(r=>!egCodes.has(r.code||r.slug)&&!saCodes.has(r.code||r.slug));
+    const ranked=rows=>rows.map((r,i)=>({...r,_rank:i+1}));
     select.innerHTML='<option value="">اختر القارئ</option>'
-      +(eg.length?'<optgroup label="قراء مصر ('+eg.length+')">'+options(eg)+'</optgroup>':"")
-      +(sa.length?'<optgroup label="قراء السعودية ('+sa.length+')">'+options(sa)+'</optgroup>':"")
-      +(other.length?'<optgroup label="باقي القراء المتاحين ('+other.length+')">'+options(other)+'</optgroup>':"");
+      +(eg.length?'<optgroup label="قراء مصر — '+eg.length+' قارئًا">'+options(ranked(eg))+'</optgroup>':"")
+      +(sa.length?'<optgroup label="قراء السعودية — '+sa.length+' قارئًا">'+options(ranked(sa))+'</optgroup>':"")
+      +(other.length?'<optgroup label="باقي قراء العالم — '+other.length+' قارئًا">'+options(ranked(other))+'</optgroup>':"");
     select.disabled=false;
-    $("#audioStatus").textContent="تم تحميل "+all.length+" قارئًا من القائمة الكاملة، مع فصل القوائم المصنفة لمصر والسعودية. قد لا تتوفر كل السور لكل قارئ.";
+    $("#audioStatus").textContent="تم تحميل "+all.length+" قارئًا من فهرس MP3Quran المتاح، مرتبين حسب عدد التسجيلات من الأكثر إلى الأقل. هذه جميع الأسماء المسجلة في هذا المصدر، وليست حصرًا لكل قارئ في العالم.";
   }catch(e){
     select.innerHTML='<option value="">تعذر تحميل القراء</option>';
     $("#audioStatus").textContent="تعذر تحميل قائمة القراء. تحقق من الاتصال ثم أعد المحاولة. "+(e.message||"");
