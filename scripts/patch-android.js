@@ -6,8 +6,8 @@ if (!fs.existsSync(file)) {
   process.exit(1);
 }
 let source = fs.readFileSync(file, 'utf8');
-if (/minSdkVersion\\s*=\\s*\\d+/.test(source)) {
-  source = source.replace(/minSdkVersion\\s*=\\s*\\d+/, 'minSdkVersion = 26');
+if (/minSdkVersion\s*=\s*\d+/.test(source)) {
+  source = source.replace(/minSdkVersion\s*=\s*\d+/, 'minSdkVersion = 26');
 } else {
   console.error('Could not locate minSdkVersion in variables.gradle; refusing to guess.');
   process.exit(1);
