@@ -144,3 +144,54 @@ body.dark .ayah-reading-card.ayah-target{background:rgba(184,143,59,.17)}
 .player-main-controls{gap:3px}
 @media(max-height:760px){.player-screen-content{gap:8px}.player-verse-card{padding:8px 12px}.player-verse-current{padding:12px}.player-verse-neighbor>p{font-size:18px!important}.player-verse-current>p{font-size:23px!important}.player-artwork{height:110px}}
 @media(max-width:420px){.reader-head-actions .outline-button{padding:8px 10px;font-size:11px}.ayah-reading-card{padding:15px 13px}.player-screen-content{padding-top:2px}}
+
+/* Floating elongated iPhone-style glass dock */
+.audio-player-screen .player-bottom-controls{
+  position:sticky;
+  bottom:max(12px,env(safe-area-inset-bottom));
+  z-index:8;
+  display:flex;
+  align-items:center;
+  justify-content:space-around;
+  gap:8px;
+  width:min(100% - 24px,430px);
+  min-height:72px;
+  margin:18px auto 8px;
+  padding:9px 15px;
+  border:1px solid rgba(255,255,255,.24);
+  border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,255,255,.19),rgba(157,190,232,.09) 48%,rgba(255,255,255,.13));
+  box-shadow:0 14px 38px rgba(0,0,0,.32),inset 0 1px 1px rgba(255,255,255,.3),inset 0 -1px rgba(255,255,255,.06);
+  backdrop-filter:blur(30px) saturate(180%);
+  -webkit-backdrop-filter:blur(30px) saturate(180%);
+}
+.audio-player-screen .player-bottom-controls button{
+  display:grid;
+  place-items:center;
+  flex:1 1 0;
+  min-width:0;
+  width:auto;
+  height:52px;
+  border:1px solid transparent;
+  border-radius:999px;
+  background:transparent;
+  color:rgba(245,249,255,.92);
+  font-size:23px;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.audio-player-screen .player-bottom-controls button:active{
+  transform:scale(.94);
+  background:rgba(255,255,255,.19);
+}
+.audio-player-screen .player-bottom-controls button:focus-visible{
+  outline:2px solid rgba(164,205,255,.9);
+  outline-offset:2px;
+}
+@media(max-width:420px){
+  .audio-player-screen .player-bottom-controls{
+    width:calc(100% - 18px);
+    min-height:66px;
+    padding:7px 11px;
+  }
+  .audio-player-screen .player-bottom-controls button{height:48px;font-size:21px}
+}
