@@ -205,7 +205,7 @@ function renderFeaturedReciters(){
     renderReciterResults();
     const result=Array.from($("#reciterResults").querySelectorAll("[data-code]")).find(item=>item.dataset.code===button.dataset.code);
     if(result)result.click();
-    $("#audioPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    setAppView("player"); window.scrollTo({top:0,behavior:"instant"});
   }));
 }
 function renderReciterResults(){
@@ -523,6 +523,16 @@ function setAppView(view){
   const allowed=["index","reader","player"];
   if(!allowed.includes(view))view="index";
   document.body.dataset.view=view;
+  if(view==="reader"){
+    document.body.classList.add("reading-open");
+    $("#reader").classList.remove("hidden");
+    if(!state.currentSurah){
+      $("#readerTitle").textContent="القرآن الكريم";
+      $("#readerMeta").textContent="اختر سورة لبدء القراءة";
+      $("#ayahText").innerHTML="<div class=\"reader-empty-state\"><span>۞</span><strong>ابدأ قراءة القرآن</strong><p>اختر سورة من الفهرس، وستظهر الآيات هنا في صفحة مستقلة.</p><button id=\"readerChooseSurah\" type=\"button\" class=\"outline-button\">الانتقال إلى فهرس السور</button></div>";
+      $("#readerChooseSurah").addEventListener("click",()=>setAppView("index"));
+    }
+  }else{document.body.classList.remove("reading-open");}
   document.querySelectorAll(".app-tabbar [data-view]").forEach(button=>{
     const active=button.dataset.view===view;
     button.classList.toggle("tab-active",active);
@@ -531,11 +541,7 @@ function setAppView(view){
   window.scrollTo({top:0,behavior:"instant"});
 }
 document.querySelectorAll(".app-tabbar [data-view]").forEach(button=>button.addEventListener("click",()=>{
-  if(button.dataset.view==="reader"&&!state.currentSurah){
-    if(state.last)openSurah(state.last.number,state.last.ayah||1);
-    else {setAppView("index");$("#status").textContent="اختر سورة من الفهرس لبدء القراءة.";}
-    return;
-  }
+  if(button.dataset.view==="reader"&&state.last&&!state.currentSurah){openSurah(state.last.number,state.last.ayah||1);return;}
   if(button.dataset.view==="player"&&state.playerScreenOpen){$("#audioPlayerScreen").hidden=false;return;}
   setAppView(button.dataset.view);
 }));
