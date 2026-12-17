@@ -36,13 +36,13 @@ async function openSurah(n,targetAyah=1){
   const s=state.surahs.find(x=>x.number===n);if(!s)return;
   $("#reader").classList.remove("hidden");$("#readerTitle").textContent=s.name;$("#readerMeta").textContent=(s.revelation==="makki"?"مكية":"مدنية")+" · "+s.ayah_count+" آية";
   $("#ayahText").innerHTML='<p class="muted">جارٍ تحميل نص السورة…</p>';state.currentSurah=n;state.last={number:n,name:s.name,ayah:targetAyah};
-  localStorage.setItem("quran-last",JSON.stringify(state.last));updateContinue();$("#reader").scrollIntoView({behavior:"smooth",block:"start"});
+  localStorage.setItem("quran-last",JSON.stringify(state.last));updateContinue();document.body.classList.add("reading-open");window.scrollTo({top:0,behavior:"instant"});
   try{
     const data=await api("/surahs/"+n+"/text?coordinates=hafs");const ayahs=textAyahs(data);
     if(!ayahs.length)throw new Error("لم يصل نص السورة بالتنسيق المتوقع");
     state.currentAyahs=ayahs;
     $("#ayahSearchInput").value="";$("#ayahSearchStatus").textContent="ابحث برقم الآية أو بكلمة من نصها داخل السورة الحالية.";
-    $("#ayahText").innerHTML=ayahs.map((a,i)=>'<span class="ayah" id="ayah-'+(i+1)+'">'+escapeHtml(a.text)+' <span class="ayah-marker">'+(a.number??i+1)+'</span> </span>').join("");
+    $("#ayahText").innerHTML=ayahs.map((a,i)=>'<article class="ayah-reading-card" id="ayah-'+(i+1)+'"><p class="ayah-reading-text">'+escapeHtml(a.text)+'</p><div class="ayah-reading-meta"><span class="ayah-marker">'+(a.number??i+1)+'</span><span>'+n+':'+(a.number??i+1)+'</span></div></article>').join("");
     $("#saveBookmark").textContent=state.bookmarks.some(b=>b.number===n)?"★ محفوظ":"☆ حفظ الموضع";
     requestAnimationFrame(()=>{const target=$("#ayah-"+Math.max(1,Math.min(targetAyah,ayahs.length)));if(target){target.classList.add("ayah-target");target.scrollIntoView({behavior:"smooth",block:"center"});}});
   }catch(e){$("#ayahText").innerHTML='<p class="muted">تعذر تحميل النص الآن. تحقق من الاتصال ثم أعد المحاولة.</p>';setStatus(e.message,true)}
@@ -234,6 +234,13 @@ function showAudioAyah(number){
   $("#screenAyahRef").textContent=state.audioSurah+":"+number;
   $("#screenAyahText").textContent=ayah.text;
   $("#screenSurahName").textContent=surahName;
+  const index=state.currentAyahs.findIndex((a,i)=>(Number(a.number)||i+1)===number);
+  const previous=index>0?state.currentAyahs[index-1]:null;
+  const next=index>=0&&index<state.currentAyahs.length-1?state.currentAyahs[index+1]:null;
+  $("#screenPrevAyahRef").textContent=previous?state.audioSurah+":"+(previous.number||index):"بداية السورة";
+  $("#screenPrevAyahText").textContent=previous?.text||"لا توجد آية سابقة";
+  $("#screenNextAyahRef").textContent=next?state.audioSurah+":"+(next.number||index+2):"نهاية السورة";
+  $("#screenNextAyahText").textContent=next?.text||"لا توجد آية تالية";
 }
 function openAudioScreen(reciterName,surahName){
   $("#screenReciterName").textContent=reciterName||"قارئ القرآن الكريم";
@@ -444,8 +451,25 @@ $("#screenSleep").addEventListener("click",()=>{
 });
 $("#playerMoreButton").addEventListener("click",()=>$("#audioStatus").textContent="القرآن الكريم — استخدم سهم الرجوع للعودة إلى التطبيق.");
 $("#playerFavorite").addEventListener("click",()=>{const b=$("#playerFavorite");b.textContent=b.textContent==="☆"?"★":"☆";});
-$("#screenVolume").addEventListener("click",()=>{const p=$("#audioPlayer");if(!state.nativeAudioActive){p.muted=!p.muted;$("#screenVolume").textContent=p.muted?"◖×":"◖))"}else $("#audioStatus").textContent="يمكنك ضبط مستوى الصوت من أزرار الهاتف."});
+$("#screenVolumeLevel").addEventListener("input",e=>{
+  const volume=Math.max(0,Math.min(1,Number(e.target.value)));
+  $("#audioPlayer").volume=volume;
+  $("#audioPlayer").muted=volume===0;
+  $("#screenVolumeValue").textContent=Math.round(volume*100)+"%";
+  $("#screenVolume").textContent=volume===0?"◖×":"◖))";
+  if(state.nativeAudioActive)$("#audioStatus").textContent="مستوى صوت التلاوة الخلفية يُضبط من أزرار صوت الهاتف.";
+});
+$("#screenVolume").addEventListener("click",()=>{
+  const slider=$("#screenVolumeLevel");
+  slider.value=Number(slider.value)>0?"0":"1";
+  slider.dispatchEvent(new Event("input",{bubbles:true}));
+});
 $("#screenQuran").addEventListener("click",()=>closeAudioScreen(true));
+$("#closeReader").addEventListener("click",()=>{
+  document.body.classList.remove("reading-open");
+  $("#reader").classList.add("hidden");
+  history.replaceState(null,"",location.pathname+location.search);
+});
 $("#screenCast").addEventListener("click",()=>$("#audioStatus").textContent="استخدم قائمة الأجهزة المتصلة في إعدادات الصوت بهاتفك.");
 $("#screenQueue").addEventListener("click",()=>$("#audioStatus").textContent="التلاوة الحالية: "+($("#screenSurahName").textContent||"السورة المحددة"));
 $("#nativeAudioSeek").addEventListener("change",async e=>{
