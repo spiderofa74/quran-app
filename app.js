@@ -639,7 +639,7 @@ async function playSelected(){
     }else{
       [audioData,timingResult,textResult]=await Promise.allSettled([
         api("/recitations/"+code+"/surahs/"+n),
-        api("/recitations/"+code+"/surahs/"+n+"/ayah-timings"),
+        api("/recitations/"+encodeURIComponent(code)+"/surahs/"+n+"/ayah-timings?all=true"),
         textPromise
       ]);
       url=audioData.status==="fulfilled"?audioData.value.data?.files?.original?.url:null;
