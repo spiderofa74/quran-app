@@ -194,6 +194,19 @@ function reciterAvatarMarkup(reciter,large=false){
   const photo=reciterPhoto(reciter),name=reciter?.name||reciter?.name_latin||"قارئ";
   return photo?'<span class="reciter-avatar'+(large?' reciter-avatar-large':'')+'"><img src="'+escapeHtml(photo)+'" alt="صورة '+escapeHtml(name)+'" loading="lazy" referrerpolicy="no-referrer"></span>':'<span class="reciter-avatar'+(large?' reciter-avatar-large':'')+' reciter-avatar-fallback">ق</span>';
 }
+function renderFeaturedReciters(){
+  const box=$("#featuredReciters");if(!box)return;
+  const rows=state.reciters.slice(0,12);
+  box.innerHTML=rows.map(r=>'<button type="button" class="featured-reciter" data-code="'+escapeHtml(r.code||r.slug)+'">'+reciterAvatarMarkup(r,true)+'<strong>'+escapeHtml(r.name||r.name_latin||r.code)+'</strong></button>').join("");
+  box.querySelectorAll("[data-code]").forEach(button=>button.addEventListener("click",()=>{
+    const reciter=state.reciters.find(r=>(r.code||r.slug)===button.dataset.code);if(!reciter)return;
+    $("#reciterSearch").value=reciter.name||reciter.name_latin||"";
+    renderReciterResults();
+    const result=Array.from($("#reciterResults").querySelectorAll("[data-code]")).find(item=>item.dataset.code===button.dataset.code);
+    if(result)result.click();
+    $("#audioPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  }));
+}
 function renderReciterResults(){
   const q=normalizeArabic($("#reciterSearch").value);
   const rows=state.reciters.filter(r=>!q||normalizeArabic((r.name||"")+" "+(r.name_latin||"")).includes(q)).slice(0,40);
@@ -217,7 +230,7 @@ async function loadReciters(){
       .sort((a,b)=>(Number(b.recitation_count)||0)-(Number(a.recitation_count)||0)||String(a.name||"").localeCompare(String(b.name||""),"ar"));
     if(!state.reciters.length)throw new Error("قائمة القراء فارغة.");
     select.innerHTML='<option value="">اختر القارئ من البحث</option>'+state.reciters.map(r=>'<option value="'+escapeHtml(r.code||r.slug)+'">'+escapeHtml(r.name||r.name_latin||r.code)+'</option>').join("");
-    select.disabled=false;renderReciterResults();
+    select.disabled=false;renderReciterResults();renderFeaturedReciters();
     $("#audioStatus").textContent="تم تحميل "+state.reciters.length+" قارئًا من فهرس MP3Quran. اكتب اسم القارئ للعثور عليه بسرعة.";
   }catch(e){$("#audioStatus").textContent="تعذر تحميل القراء: "+(e.message||"");$("#reciterResults").textContent="تعذر تحميل القائمة؛ تحقق من الاتصال."}
 }
@@ -497,6 +510,18 @@ $("#nextSurah").addEventListener("click",()=>state.currentSurah<114&&openSurah(s
 $("#juzSelect").addEventListener("change",e=>openDivision("juz",e.target.value));
 $("#hizbSelect").addEventListener("change",e=>openDivision("hizb",e.target.value));
 $("#rubSelect").addEventListener("change",e=>openDivision("rub",e.target.value));
+$("#homeSearch").addEventListener("input",e=>{
+  const value=e.target.value;
+  $("#searchInput").value=value;renderSurahs();
+  $("#reciterSearch").value=value;renderReciterResults();
+});
+document.querySelectorAll("[data-scroll]").forEach(button=>button.addEventListener("click",()=>{
+  const target=document.getElementById(button.dataset.scroll);
+  if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+}));
+$("#themeButtonHero").addEventListener("click",()=>$("#themeButton").click());
+$("#bookmarkButtonHero").addEventListener("click",()=>$("#bookmarkButton").click());
+$("#homeFavorites").addEventListener("click",()=>$("#bookmarkButton").click());
 if(localStorage.getItem("quran-theme")==="dark")document.body.classList.add("dark");
 updateContinue();loadSurahs();loadReciters();loadDivisionIndexes();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
