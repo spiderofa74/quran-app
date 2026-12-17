@@ -411,3 +411,9 @@ body[data-view="reader"] .app-tabbar{display:none!important}
 .featured-reciter-unavailable{cursor:pointer;opacity:.82}
 .featured-reciter-unavailable[aria-disabled="true"]{cursor:default}
 .featured-reciter-unavailable small{display:block;font-size:10px;color:#b5c3d6}
+
+
+.youtube-recitation-embed{width:100%;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.youtube-recitation-embed iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+.youtube-recitation-embed p{margin:9px 2px 0}
+.youtube-recitation-embed a{color:var(--accent);text-decoration:underline}
