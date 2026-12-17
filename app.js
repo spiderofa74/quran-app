@@ -603,13 +603,33 @@ async function playNextSurahAfterEnd(){
 }
 
 async function seekAudioAyah(direction){
-  const current=state.ayahTimings.findIndex(row=>Number(row[0])===state.activeAudioAyah);
-  const nextIndex=Math.max(0,Math.min(state.ayahTimings.length-1,(current<0?0:current)+direction));
-  const row=state.ayahTimings[nextIndex];if(!row)return;
-  const seconds=Math.max(0,Number(row[1])/1000);
+  const timings=state.ayahTimings;
+  if(timings.length){
+    const current=timings.findIndex(row=>Number(row[0])===state.activeAudioAyah);
+    const nextIndex=Math.max(0,Math.min(timings.length-1,(current<0?0:current)+direction));
+    const row=timings[nextIndex];if(!row)return;
+    const seconds=Math.max(0,Number(row[1])/1000);
+    if(state.nativeAudioActive)await nativeAudioPlugin().seek({audioId:state.nativeAudioId,timeInSeconds:seconds});
+    else if($("#audioPlayer").src)$("#audioPlayer").currentTime=seconds;
+    showAudioAyah(Number(row[0]));
+    return;
+  }
+  const count=state.currentAyahs.length;
+  const duration=state.nativeAudioActive?state.playerDuration:Number($("#audioPlayer").duration);
+  if(!count||!Number.isFinite(duration)||duration<=0){
+    $("#audioStatus").textContent="لا تتوفر بيانات كافية للتنقل بين الآيات في هذا التسجيل.";
+    return;
+  }
+  let currentTime=0;
+  if(state.nativeAudioActive){
+    try{currentTime=Number((await nativeAudioPlugin().getCurrentTime({audioId:state.nativeAudioId})).currentTime)||0}catch(_){}
+  }else currentTime=Number($("#audioPlayer").currentTime)||0;
+  const currentIndex=Math.max(0,Math.min(count-1,Math.floor(currentTime/duration*count)));
+  const nextIndex=Math.max(0,Math.min(count-1,currentIndex+direction));
+  const seconds=duration*nextIndex/count;
   if(state.nativeAudioActive)await nativeAudioPlugin().seek({audioId:state.nativeAudioId,timeInSeconds:seconds});
   else $("#audioPlayer").currentTime=seconds;
-  showAudioAyah(Number(row[0]));
+  showAudioAyah(nextIndex+1);
 }
 function setAudioStatusWithCredit(message,credit){
   $("#audioStatus").textContent=message;
@@ -699,12 +719,16 @@ $("#screenPlayPause").addEventListener("click",()=>togglePlayerPlayback().catch(
 $("#screenPrevAyah").addEventListener("click",()=>seekAudioAyah(-1));
 $("#screenNextAyah").addEventListener("click",()=>seekAudioAyah(1));
 $("#screenSeek").addEventListener("change",e=>seekPlayerTo(e.target.value).catch(()=>{}));
-$("#screenSpeed").addEventListener("click",()=>{
+$("#screenSpeed").addEventListener("click",async()=>{
   const speeds=[1,1.25,1.5,1.75,2],i=speeds.indexOf(state.playerSpeed);
-  state.playerSpeed=speeds[(i+1)%speeds.length];
-  if(!state.nativeAudioActive)$("#audioPlayer").playbackRate=state.playerSpeed;
-  $("#screenSpeed").textContent=state.playerSpeed+"x";
-  if(state.nativeAudioActive)$("#audioStatus").textContent="تغيير السرعة غير متاح لهذا المشغّل الخلفي حاليًا.";
+  const nextSpeed=speeds[(i+1)%speeds.length];
+  try{
+    if(state.nativeAudioActive)await nativeAudioPlugin().setRate({audioId:state.nativeAudioId,rate:nextSpeed});
+    else $("#audioPlayer").playbackRate=nextSpeed;
+    state.playerSpeed=nextSpeed;
+    $("#screenSpeed").textContent=state.playerSpeed+"x";
+    $("#audioStatus").textContent="سرعة التلاوة: "+state.playerSpeed+"x";
+  }catch(error){$("#audioStatus").textContent="تعذر تغيير سرعة التلاوة: "+(error.message||"")}
 });
 $("#playerMoreButton").addEventListener("click",()=>{
   const menu=$("#playerOptionsMenu");
