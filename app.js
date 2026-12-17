@@ -302,6 +302,7 @@ async function loadReciters(){
     const wayRows=wayResult.status==="fulfilled"?wayResult.value:[];
     const normalizedMp3=mp3Rows.filter(r=>r.code||r.slug).map(r=>({...r,source:"mp3quran"}));
     const wayNames=new Set(wayRows.map(r=>normalizeArabic(r.name)));
+    wayRows.push({code:"youtube:hassan-fahmi-aladani",slug:"hassan-fahmi-aladani",name:"حسن فهمي العدني",name_latin:"Hassan Fahmi Al-Adani",source:"youtube",videoId:"9UW5yIdL3M4",pageUrl:"https://www.youtube.com/@123-o6o8i"});
     const merged=[...wayRows,...normalizedMp3.filter(r=>!wayNames.has(normalizeArabic(r.name||"")))];
     state.reciters=Array.from(new Map(merged.map(r=>[(r.code||r.slug),r])).values());
     state.reciters=orderedRequestedReciters();
@@ -325,13 +326,24 @@ function recitationTitle(r){const names=(r.riwayahs||[]).map(x=>x.name||x.code).
 function renderRecitationCards(){
   const box=$("#recitationOptions");if(!box)return;
   box.innerHTML=state.recitations.map(r=>'<button type="button" class="recitation-card" data-code="'+escapeHtml(r.code)+'"><span class="recitation-symbol">۞</span><span class="recitation-card-copy"><strong>'+escapeHtml(recitationTitle(r))+'</strong><small>'+escapeHtml(({murattal:"مرتّل",mujawwad:"مجوّد",muallim:"معلّم"}[r.style]||r.style||"تلاوة قرآنية"))+'</small></span><span class="recitation-check">○</span></button>').join("")||'<p class="muted small">لا توجد روايات أو تلاوات مسجلة لهذا القارئ.</p>';
-  box.querySelectorAll("[data-code]").forEach(button=>button.addEventListener("click",()=>{const code=button.dataset.code;$("#recitationSelect").value=code;box.querySelectorAll(".recitation-card").forEach(card=>{const active=card.dataset.code===code;card.classList.toggle("is-selected",active);card.querySelector(".recitation-check").textContent=active?"●":"○"});$("#audioStatus").textContent="تم اختيار "+button.querySelector("strong").textContent+". اختر السورة لبدء الاستماع.";if($("#audioSurahSelect").value)playSelected()}));
+  box.querySelectorAll("[data-code]").forEach(button=>button.addEventListener("click",()=>{
+    const code=button.dataset.code,selected=state.recitations.find(r=>r.code===code);$("#recitationSelect").value=code;
+    box.querySelectorAll(".recitation-card").forEach(card=>{const active=card.dataset.code===code;card.classList.toggle("is-selected",active);card.querySelector(".recitation-check").textContent=active?"●":"○"});
+    if(selected?.source==="youtube"){
+      box.insertAdjacentHTML("beforeend",'<div class="youtube-recitation-embed"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(selected.videoId)+'?autoplay=1&rel=0" title="تلاوة حسن فهمي العدني من سورة يوسف" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><p class="muted small">مقطع من سورة يوسف · من القناة الرسمية للقارئ · <a href="'+escapeHtml(selected.pageUrl)+'" target="_blank" rel="noopener noreferrer">زيارة القناة</a></p></div>');
+      $("#audioStatus").textContent="يتم تشغيل التسجيل داخل التطبيق من القناة الرسمية. هذا مقطع من سورة يوسف وليس ختمة كاملة.";
+      return;
+    }
+    $("#audioStatus").textContent="تم اختيار "+button.querySelector("strong").textContent+". اختر السورة لبدء الاستماع.";if($("#audioSurahSelect").value)playSelected()
+  }));
 }
 async function loadRecitations(code){
   const sel=$("#recitationSelect");sel.disabled=true;sel.innerHTML='<option value="">جارٍ التحميل…</option>';$("#recitationOptions").innerHTML='<p class="muted small">جارٍ تحميل الروايات والتلاوات…</p>';
   try{
     const reciter=state.reciters.find(r=>(r.code||r.slug)===code);
-    if(reciter?.source==="way2quran"){
+    if(reciter?.source==="youtube"){
+      state.recitations=[{code:"youtube|"+reciter.videoId,name:"تلاوة من سورة يوسف (مقطع)",style:"تسجيل مرئي من القناة الرسمية",source:"youtube",videoId:reciter.videoId,pageUrl:reciter.pageUrl}];
+    }else if(reciter?.source==="way2quran"){
       const d=await way2quranApi("/reciters/"+encodeURIComponent(reciter.slug));
       state.recitations=(d.data?.recitations||[]).map(r=>({
         code:"way2quran|"+reciter.slug+"|"+r.slug,
