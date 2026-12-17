@@ -37,7 +37,7 @@
   <div id="status" class="status" role="status">يتم الاتصال بمصدر بيانات المصحف…</div>
   <section id="surahList" class="surah-list" aria-live="polite"></section>
   <section id="reader" class="reader hidden" aria-labelledby="readerTitle">
-    <div class="reader-head"><div><span class="eyebrow">صفحة القراءة</span><h2 id="readerTitle">—</h2><p id="readerMeta"></p></div><button id="saveBookmark" class="outline-button">☆ حفظ الموضع</button></div>
+    <div class="reader-head"><div><span class="eyebrow">صفحة القراءة</span><h2 id="readerTitle">—</h2><p id="readerMeta"></p></div><div class="reader-head-actions"><button id="saveBookmark" class="outline-button">☆ حفظ الموضع</button><button id="closeReader" class="outline-button" type="button">رجوع للفهرس ←</button></div></div>
     <label class="search-box ayah-search"><span aria-hidden="true">⌕</span><input id="ayahSearchInput" type="search" placeholder="ابحث برقم الآية أو نصها في السورة الحالية" autocomplete="off"><button id="ayahSearchButton" type="button" class="outline-button">بحث</button></label><p id="ayahSearchStatus" class="muted small">افتح سورة ثم ابحث داخل آياتها، أو اكتب مرجعًا مثل 2:255.</p>
     <div id="ayahText" class="ayah-text"><p class="muted">اختر سورة لعرض الآيات.</p></div>
     <div class="reader-foot"><button id="prevSurah" class="outline-button">السورة السابقة</button><button id="nextSurah" class="outline-button">السورة التالية</button></div>
@@ -78,11 +78,16 @@
 <section id="audioPlayerScreen" class="audio-player-screen" aria-label="شاشة الاستماع" hidden>
   <header class="player-screen-top"><button id="closeAudioScreen" class="player-back" type="button" aria-label="رجوع">←</button><span>القرآن الكريم</span><button id="playerMoreButton" class="player-more" type="button" aria-label="معلومات التلاوة">⋮</button></header>
   <div class="player-screen-content">
-    <div class="player-verse-card" aria-live="polite"><div class="player-verse-ref"><span id="screenAyahRef">1:1</span><span>الآية الحالية</span></div><p id="screenAyahText">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><p id="screenAyahTranslation" class="player-translation">تظهر الآية التي يقرأها القارئ هنا أثناء الاستماع.</p></div>
+    <div class="player-verses-stack" aria-live="polite">
+      <article class="player-verse-card player-verse-neighbor"><div class="player-verse-ref"><span id="screenPrevAyahRef">—</span><span>الآية السابقة</span></div><p id="screenPrevAyahText">—</p></article>
+      <article class="player-verse-card player-verse-current"><div class="player-verse-ref"><span id="screenAyahRef">1:1</span><span>الآية الحالية</span></div><p id="screenAyahText">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p></article>
+      <article class="player-verse-card player-verse-neighbor"><div class="player-verse-ref"><span id="screenNextAyahRef">—</span><span>الآية التالية</span></div><p id="screenNextAyahText">—</p></article>
+    </div>
     <div class="player-artwork-wrap"><div class="player-artwork"><img src="./icon-512.png" alt="القرآن الكريم"></div><div class="player-track-info"><div><strong id="screenSurahName">الفاتحة</strong><small id="screenReciterName">القارئ</small></div><button id="playerFavorite" type="button" aria-label="حفظ التلاوة">☆</button></div></div>
     <div class="player-progress"><input id="screenSeek" type="range" min="0" max="1" value="0" step="0.5" aria-label="موضع التلاوة"><div><span id="screenCurrentTime">00:00</span><span id="screenDuration">--:--</span></div></div>
     <div class="player-main-controls"><button id="screenSpeed" type="button" aria-label="سرعة التشغيل">1x</button><button id="screenPrevAyah" type="button" aria-label="الآية السابقة">|◀◀</button><button id="screenPlayPause" class="player-play-pause" type="button" aria-label="إيقاف أو متابعة">Ⅱ</button><button id="screenNextAyah" type="button" aria-label="الآية التالية">▶▶|</button><button id="screenSleep" type="button" aria-label="مؤقت النوم">☾</button></div>
-    <div class="player-bottom-controls"><button id="screenVolume" type="button" aria-label="الصوت">◖))</button><button id="screenQuran" type="button" aria-label="القرآن الكريم">ق</button><button id="screenCast" type="button" aria-label="الأجهزة المتصلة">◉</button><button id="screenQueue" type="button" aria-label="قائمة التشغيل">☷</button></div>
+    <div class="player-volume-row"><span aria-hidden="true">◖))</span><input id="screenVolumeLevel" type="range" min="0" max="1" value="1" step="0.01" aria-label="مستوى الصوت"><output id="screenVolumeValue">100%</output></div>
+    <nav class="player-bottom-controls" aria-label="قائمة المشغل"><button id="screenVolume" type="button" aria-label="الصوت">◖))</button><button id="screenQuran" type="button" aria-label="القرآن الكريم">ق</button><button id="screenCast" type="button" aria-label="الأجهزة المتصلة">◉</button><button id="screenQueue" type="button" aria-label="قائمة التشغيل">☷</button></nav>
   </div>
 </section>
 <footer>اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا</footer>
