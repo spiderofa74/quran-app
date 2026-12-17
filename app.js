@@ -302,7 +302,7 @@ async function loadReciters(){
     const wayRows=wayResult.status==="fulfilled"?wayResult.value:[];
     const normalizedMp3=mp3Rows.filter(r=>r.code||r.slug).map(r=>({...r,source:"mp3quran"}));
     const wayNames=new Set(wayRows.map(r=>normalizeArabic(r.name)));
-    wayRows.push({code:"youtube:hassan-fahmi-aladani",slug:"hassan-fahmi-aladani",name:"حسن فهمي العدني",name_latin:"Hassan Fahmi Al-Adani",source:"youtube",videoId:"9UW5yIdL3M4",pageUrl:"https://www.youtube.com/@123-o6o8i"});
+    wayRows.push({code:"youtube:hassan-fahmi-aladani",slug:"hassan-fahmi-aladani",name:"حسن فهمي العدني",name_latin:"Hassan Fahmi Al-Adani",source:"youtube",videoId:"E4O_5AHJ3EE",pageUrl:"https://www.youtube.com/@123-o6o8i"});
     const merged=[...wayRows,...normalizedMp3.filter(r=>!wayNames.has(normalizeArabic(r.name||"")))];
     state.reciters=Array.from(new Map(merged.map(r=>[(r.code||r.slug),r])).values());
     state.reciters=orderedRequestedReciters();
@@ -330,8 +330,8 @@ function renderRecitationCards(){
     const code=button.dataset.code,selected=state.recitations.find(r=>r.code===code);$("#recitationSelect").value=code;
     box.querySelectorAll(".recitation-card").forEach(card=>{const active=card.dataset.code===code;card.classList.toggle("is-selected",active);card.querySelector(".recitation-check").textContent=active?"●":"○"});
     if(selected?.source==="youtube"){
-      box.insertAdjacentHTML("beforeend",'<div class="youtube-recitation-embed"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(selected.videoId)+'?autoplay=1&rel=0" title="مقطع من سورة يوسف بصوت حسن فهمي العدني" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><p class="muted small">مقطع من سورة يوسف · من القناة الرسمية للقارئ · <a href="'+escapeHtml(selected.pageUrl)+'" target="_blank" rel="noopener noreferrer">زيارة القناة</a></p></div>');
-      $("#audioStatus").textContent="يتم تشغيل التسجيل داخل التطبيق من القناة الرسمية. هذا مقطع من سورة يوسف، وليس سورة كاملة أو ختمة للمصحف.";
+      box.insertAdjacentHTML("beforeend",'<div class="youtube-recitation-embed"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(selected.videoId)+'?autoplay=1&rel=0" title="'+escapeHtml(selected.name)+'" بصوت حسن فهمي العدني" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><p class="muted small">'+escapeHtml(selected.name)+' · من القناة الرسمية للقارئ · <a href="'+escapeHtml(selected.pageUrl)+'" target="_blank" rel="noopener noreferrer">زيارة القناة</a></p></div>');
+      $("#audioStatus").textContent="يتم تشغيل التسجيل داخل التطبيق من القناة الرسمية. التسجيل الكامل المتاح حاليًا بصوت الشيخ من القناة الرسمية.";
       return;
     }
     $("#audioStatus").textContent="تم اختيار "+button.querySelector("strong").textContent+". اختر السورة لبدء الاستماع.";if($("#audioSurahSelect").value)playSelected()
@@ -342,7 +342,7 @@ async function loadRecitations(code){
   try{
     const reciter=state.reciters.find(r=>(r.code||r.slug)===code);
     if(reciter?.source==="youtube"){
-      state.recitations=[{code:"youtube|"+reciter.videoId,name:"مقطع من سورة يوسف",style:"تلاوة من القناة الرسمية",source:"youtube",videoId:reciter.videoId,pageUrl:reciter.pageUrl}];
+      state.recitations=[{code:"youtube|"+reciter.videoId,name:"سورة إبراهيم كاملة",style:"تلاوة كاملة · من القناة الرسمية",source:"youtube",videoId:reciter.videoId,pageUrl:reciter.pageUrl}];
     }else if(reciter?.source==="way2quran"){
       const d=await way2quranApi("/reciters/"+encodeURIComponent(reciter.slug));
       state.recitations=(d.data?.recitations||[]).map(r=>({
