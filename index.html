@@ -42,15 +42,31 @@
     <div id="ayahText" class="ayah-text"><p class="muted">اختر سورة لعرض الآيات.</p></div>
     <div class="reader-foot"><button id="prevSurah" class="outline-button">السورة السابقة</button><button id="nextSurah" class="outline-button">السورة التالية</button></div>
   </section>
-  <section class="audio-panel">
-    <div class="audio-title"><span class="audio-icon">♫</span><div><span class="eyebrow">مكتبة التلاوات</span><h2>استمع إلى القرآن الكريم</h2><p>اختر القارئ والرواية والسورة.</p></div></div>
-    <div class="audio-controls">
-      <label>القارئ<select id="reciterSelect"><option value="">تحميل القراء…</option></select></label>
+  <section class="audio-panel audio-studio">
+    <div class="studio-heading"><span class="eyebrow">استمع وافهم القرآن أثناء الاستماع</span><h2>مشغّل التلاوة</h2><p>اختر القارئ والسورة، وستظهر الآية الحالية تلقائيًا مع التلاوة عند توفر التوقيت.</p></div>
+    <div class="reciter-search-wrap">
+      <label class="studio-label" for="reciterSearch">ابحث باسم القارئ</label>
+      <input id="reciterSearch" class="studio-input" type="search" placeholder="اكتب اسم القارئ بالعربية أو الإنجليزية" autocomplete="off">
+      <div id="reciterResults" class="reciter-results" aria-live="polite"></div>
+      <select id="reciterSelect" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="">اختر القارئ</option></select>
+    </div>
+    <div class="audio-controls studio-selects">
       <label>الرواية / التلاوة<select id="recitationSelect" disabled><option value="">اختر القارئ أولًا</option></select></label>
       <label>السورة<select id="audioSurahSelect"><option value="">اختر السورة</option></select></label>
     </div>
-    <audio id="audioPlayer" controls preload="none"></audio>
-    <p id="audioStatus" class="muted small">قد تختلف التلاوات المتاحة من قارئ إلى آخر بحسب الرواية والسورة.</p>
+    <div class="live-ayah-card" aria-live="polite">
+      <div class="live-ayah-top"><span id="audioSurahName">القرآن الكريم</span><span id="audioAyahNumber">—</span></div>
+      <p id="audioAyahText">ستظهر هنا الآية التي يقرأها القارئ أثناء تشغيل التلاوة.</p>
+      <small id="audioAyahHint">الآية الحالية أثناء التلاوة</small>
+    </div>
+    <div class="studio-player">
+      <div class="ayah-nav-controls">
+        <button id="audioPrevAyah" type="button" class="studio-control" aria-label="الآية السابقة">⏮</button>
+        <audio id="audioPlayer" controls preload="none"></audio>
+        <button id="audioNextAyah" type="button" class="studio-control" aria-label="الآية التالية">⏭</button>
+      </div>
+    </div>
+    <p id="audioStatus" class="muted small studio-status">ابحث عن القارئ، ثم اختر الرواية والسورة لبدء الاستماع.</p>
   </section>
   <section class="info-strip"><strong>مصادر البيانات</strong><p>بيانات السور والتلاوات من MP3Quran، وبيانات الأجزاء والأحزاب والأرباع من Quran.com API. راجع صفحة المصادر والتراخيص داخل المشروع.</p><a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> · <a href="https://docs.mp3quran.net" target="_blank" rel="noopener">MP3Quran API</a> · <a href="https://api-docs.quran.foundation" target="_blank" rel="noopener">Quran Foundation API</a></section>
 </main>
