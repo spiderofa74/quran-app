@@ -47,3 +47,9 @@ body.dark .ayah-result{background:var(--surface);color:#e8eee9}
 .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 body.dark .audio-studio{background:#05070d;color:#f4f5fb}
 @media(max-width:620px){.audio-studio .studio-selects{grid-template-columns:1fr}.live-ayah-card p{min-height:145px}.ayah-nav-controls{gap:5px}.studio-control{width:38px;height:38px;flex-basis:38px}}
+
+.native-audio-controls{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.native-audio-controls[hidden]{display:none}
+.native-audio-controls input[type=range]{flex:1;min-width:60px;accent-color:#d7b45b}
+.native-audio-controls span{font-size:12px;color:#b8c6dd;direction:ltr;min-width:42px;text-align:center}
+.ayah-nav-controls audio[hidden]{display:none}
