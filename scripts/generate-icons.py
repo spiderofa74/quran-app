@@ -5,7 +5,8 @@ import base64
 
 ROOT = Path(__file__).resolve().parent.parent
 source = ROOT / "assets" / "quran-icon-source.jpg.b64"
-raw = base64.b64decode(source.read_text().strip())
+encoded = "".join(source.read_text().split())
+raw = base64.b64decode(encoded + "=" * (-len(encoded) % 4))
 tmp = ROOT / "assets" / "quran-icon-source.jpg"
 tmp.write_bytes(raw)
 im = Image.open(tmp).convert("RGBA").resize((512, 512), Image.Resampling.LANCZOS)
