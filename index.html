@@ -4,21 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123b32">
-<meta name="description" content="المصحف الشريف: قراءة القرآن الكريم والاستماع إلى التلاوات">
+<meta name="description" content="القرآن الكريم: قراءة المصحف والاستماع إلى التلاوات والتنقل بين السور والأجزاء والأحزاب والأرباع">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
-<title>المصحف الشريف</title>
+<title>القرآن الكريم</title>
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#" aria-label="المصحف الشريف"><span class="brand-mark">۞</span><span><strong>المصحف الشريف</strong><small>قراءة • استماع • تدبّر</small></span></a>
+  <a class="brand" href="#" aria-label="القرآن الكريم"><span class="brand-mark">۞</span><span><strong>القرآن الكريم</strong><small>قراءة • استماع • تدبّر</small></span></a>
   <div class="top-actions"><button id="bookmarkButton" class="icon-button" title="مواضع الحفظ" aria-label="مواضع الحفظ">☆</button><button id="themeButton" class="icon-button" title="تغيير المظهر" aria-label="تغيير المظهر">◐</button></div>
 </header>
 <main class="page">
-  <section class="welcome"><p class="eyebrow">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><h1>اجعل للقرآن نصيبًا من يومك</h1><p>اقرأ واستمع وتابع موضعك أينما كنت.</p></section>
+  <section class="welcome"><p class="eyebrow">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><h1>القرآن الكريم</h1><p>اقرأ واستمع وتابع موضعك أينما كنت.</p></section>
   <section class="continue-card"><div><span class="eyebrow">متابعة القراءة</span><h2 id="continueTitle">ابدأ رحلتك مع القرآن</h2><p id="continueHint">اختر سورة للبدء في القراءة.</p><button id="continueButton" class="light-button" disabled>متابعة القراءة</button></div><span class="ornament" aria-hidden="true">۞</span></section>
-  <section class="section-heading"><div><span class="eyebrow">المصحف الشريف</span><h2>السور</h2></div><span id="surahCount" class="count">جارٍ تحميل السور…</span></section>
+  <section class="division-panel">
+    <div class="section-heading division-heading"><div><span class="eyebrow">فهرس المصحف</span><h2>انتقل حسب التقسيم</h2></div></div>
+    <div class="division-controls">
+      <label>الأجزاء (30)<select id="juzSelect"><option value="">تحميل فهرس الأجزاء…</option></select></label>
+      <label>الأحزاب (60)<select id="hizbSelect"><option value="">تحميل فهرس الأحزاب…</option></select></label>
+      <label>أرباع الأحزاب (240)<select id="rubSelect"><option value="">تحميل فهرس الأرباع…</option></select></label>
+    </div>
+    <p id="divisionStatus" class="muted small">يتم تحميل مواضع التقسيم المعتمدة…</p>
+  </section>
+  <section class="section-heading"><div><span class="eyebrow">فهرس السور</span><h2>السور الـ114</h2></div><span id="surahCount" class="count">جارٍ تحميل السور…</span></section>
   <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="ابحث باسم السورة أو رقمها" autocomplete="off"></label>
   <div id="status" class="status" role="status">يتم الاتصال بمصدر بيانات المصحف…</div>
   <section id="surahList" class="surah-list" aria-live="polite"></section>
@@ -37,7 +46,7 @@
     <audio id="audioPlayer" controls preload="none"></audio>
     <p id="audioStatus" class="muted small">قد تختلف التلاوات المتاحة من قارئ إلى آخر بحسب الرواية والسورة.</p>
   </section>
-  <section class="info-strip"><strong>مصادر البيانات</strong><p>نص المصحف وبيانات السور من واجهات موثوقة، والتلاوات من MP3Quran. راجع صفحة المصادر والتراخيص داخل التطبيق.</p><a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> · <a href="https://docs.mp3quran.net" target="_blank" rel="noopener">MP3Quran API</a></section>
+  <section class="info-strip"><strong>مصادر البيانات</strong><p>بيانات السور والتلاوات من MP3Quran، وبيانات الأجزاء والأحزاب والأرباع من Quran.com API. راجع صفحة المصادر والتراخيص داخل المشروع.</p><a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a> · <a href="https://docs.mp3quran.net" target="_blank" rel="noopener">MP3Quran API</a> · <a href="https://api-docs.quran.foundation" target="_blank" rel="noopener">Quran Foundation API</a></section>
 </main>
 <footer>اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا</footer>
 <script src="./app.js" defer></script>
