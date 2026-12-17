@@ -602,6 +602,38 @@ async function playNextSurahAfterEnd(){
   }finally{state.autoNextBusy=false}
 }
 
+async function navigatePlayerSurah(direction){
+  if(state.manualSurahNavigationBusy)return;
+  const select=$("#audioSurahSelect");
+  const current=Number(select?.value||state.audioSurah)||0;
+  const target=current+(direction<0?-1:1);
+  if(!select||target<1||target>114){
+    $("#audioStatus").textContent=target<1?"أنت بالفعل في أول سورة.":"أنت بالفعل في آخر سورة.";
+    return;
+  }
+  if(!$("#recitationSelect").value){
+    $("#audioStatus").textContent="اختر القارئ أولًا.";
+    return;
+  }
+  state.manualSurahNavigationBusy=true;
+  try{
+    const plugin=nativeAudioPlugin();
+    if(state.nativeAudioActive&&plugin){
+      try{await plugin.stop({audioId:state.nativeAudioId});}catch(_){}
+      if(state.nativeAudioPoll){clearInterval(state.nativeAudioPoll);state.nativeAudioPoll=null;}
+      state.nativeAudioActive=false;
+    }
+    const player=$("#audioPlayer");
+    if(player&&!player.paused)player.pause();
+    select.value=String(target);
+    $("#audioStatus").textContent="جارٍ تشغيل سورة "+(state.surahs.find(s=>s.number===target)?.name||target)+"…";
+    await playSelected();
+  }catch(error){
+    $("#audioStatus").textContent="تعذر الانتقال للسورة: "+(error?.message||"حاول مرة أخرى.");
+  }finally{
+    state.manualSurahNavigationBusy=false;
+  }
+}
 async function seekAudioAyah(direction){
   try{
     const plugin=nativeAudioPlugin();
@@ -739,8 +771,8 @@ $("#nativeAudioToggle").addEventListener("click",toggleNativeAudio);
 $("#closeAudioScreen").addEventListener("click",()=>closeAudioScreen(true));
 window.addEventListener("popstate",()=>{if(state.playerScreenOpen)closeAudioScreen(false)});
 $("#screenPlayPause").addEventListener("click",()=>togglePlayerPlayback().catch(e=>$("#audioStatus").textContent=e.message||"تعذر التحكم في الصوت."));
-$("#screenPrevAyah").addEventListener("click",()=>seekAudioAyah(-1));
-$("#screenNextAyah").addEventListener("click",()=>seekAudioAyah(1));
+$("#screenPrevAyah").addEventListener("click",()=>navigatePlayerSurah(-1));
+$("#screenNextAyah").addEventListener("click",()=>navigatePlayerSurah(1));
 $("#screenSeek").addEventListener("change",e=>seekPlayerTo(e.target.value).catch(()=>{}));
 $("#screenSpeed").addEventListener("click",async()=>{
   const speeds=[1,1.25,1.5,1.75,2],i=speeds.indexOf(state.playerSpeed);
@@ -872,8 +904,8 @@ $("#nativeAudioSeek").addEventListener("change",async e=>{
   const seconds=Number(e.target.value)||0;
   try{await nativeAudioPlugin().seek({audioId:state.nativeAudioId,timeInSeconds:seconds});}catch(_){}
 });
-$("#audioPrevAyah").addEventListener("click",()=>seekAudioAyah(-1));
-$("#audioNextAyah").addEventListener("click",()=>seekAudioAyah(1));
+$("#audioPrevAyah").addEventListener("click",()=>navigatePlayerSurah(-1));
+$("#audioNextAyah").addEventListener("click",()=>navigatePlayerSurah(1));
 $("#saveBookmark").addEventListener("click",()=>{if(!state.currentSurah)return;const n=state.currentSurah;state.bookmarks=state.bookmarks.filter(b=>b.number!==n);state.bookmarks.push({number:n,name:state.surahs.find(s=>s.number===n)?.name});localStorage.setItem("quran-bookmarks",JSON.stringify(state.bookmarks));$("#saveBookmark").textContent="★ محفوظ"});
 $("#bookmarkButton").addEventListener("click",()=>{if(!state.bookmarks.length){alert("لا توجد مواضع محفوظة بعد.");return}openSurah(state.bookmarks[state.bookmarks.length-1].number)});
 $("#prevSurah").addEventListener("click",()=>state.currentSurah>1&&openSurah(state.currentSurah-1));
