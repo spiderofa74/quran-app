@@ -1,9 +1,7 @@
 const API="https://api.mp3quran.net/v4";
-const QURAN_INDEX_API="https://api.quran.com/api/v4";
 const $=s=>document.querySelector(s);
 const state={surahs:[],currentSurah:null,recitations:[],divisions:{juz:[],hizb:[],rub:[]},bookmarks:JSON.parse(localStorage.getItem("quran-bookmarks")||"[]"),last:JSON.parse(localStorage.getItem("quran-last")||"null")};
 async function api(path){const r=await fetch(API+path,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("تعذر تحميل البيانات ("+r.status+")");return r.json()}
-async function indexApi(path){const r=await fetch(QURAN_INDEX_API+path,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("تعذر تحميل فهرس التقسيم ("+r.status+")");return r.json()}
 function setStatus(message,error=false){const el=$("#status");el.textContent=message;el.classList.toggle("error",error)}
 function safeText(value){return String(value??"")}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -29,33 +27,35 @@ async function openSurah(n,targetAyah=1){
   }catch(e){$("#ayahText").innerHTML='<p class="muted">تعذر تحميل النص الآن. تحقق من الاتصال ثم أعد المحاولة.</p>';setStatus(e.message,true)}
 }
 function updateContinue(){if(!state.last)return;$("#continueTitle").textContent=state.last.name;$("#continueHint").textContent="آخر موضع قراءة: الآية "+(state.last.ayah||1);$("#continueButton").disabled=false}
-function divisionStart(item){
-  const mapping=item?.verse_mapping??item?.verseMapping;
-  if(!mapping||typeof mapping!=="object")return null;
-  const first=Object.entries(mapping).sort((a,b)=>Number(a[0])-Number(b[0]))[0];
-  if(!first)return null;
-  const start=String(first[1]).split("-")[0].trim();const surah=Number(first[0]);const ayah=Number(start);
-  return Number.isInteger(surah)&&surah>=1&&surah<=114&&Number.isInteger(ayah)&&ayah>=1?{surah,ayah}:null;
-}
-async function loadDivision(kind,path,expected,collectionName,label){
-  const select=$("#"+kind+"Select");
-  try{
-    const data=await indexApi(path);const rows=data[collectionName]||data.data||[];
-    const normalized=rows.map((item,i)=>{const start=divisionStart(item);const number=Number(item[kind+"_number"]??item.number??item.id??i+1);return start?{number,start,label:label+" "+number}:null}).filter(Boolean).sort((a,b)=>a.number-b.number);
-    if(normalized.length!==expected||normalized.some((item,i)=>item.number!==i+1))throw new Error("بيانات الفهرس غير مكتملة أو ترتيبها غير صحيح");
-    state.divisions[kind]=normalized;
-    select.innerHTML='<option value="">اختر '+label+'</option>'+normalized.map(item=>'<option value="'+item.number+'">'+label+" "+item.number+" — "+item.start.surah+":"+item.start.ayah+"</option>").join("");
-    select.disabled=false;return true;
-  }catch(error){select.innerHTML='<option value="">الفهرس غير متاح حاليًا</option>';select.disabled=true;console.warn("Division index "+kind,error);return false}
-}
 async function loadDivisionIndexes(){
-  const results=await Promise.all([
-    loadDivision("juz","/juzs",30,"juzs","الجزء"),
-    loadDivision("hizb","/hizbs",60,"hizbs","الحزب"),
-    loadDivision("rub","/rub_el_hizbs",240,"rub_el_hizbs","ربع الحزب")
-  ]);
-  const ready=results.filter(Boolean).length;
-  $("#divisionStatus").textContent=ready===3?"تم تحميل 30 جزءًا و60 حزبًا و240 ربع حزب من فهرس Quran.com.": "تعذر تحميل بعض بيانات التقسيم من المصدر؛ لن نعرض مواضع غير مؤكدة. تحقق من الاتصال وأعد المحاولة لاحقًا.";
+  try{
+    const quranMeta=await import("https://cdn.jsdelivr.net/npm/quran-meta@7.1.0/hafs/+esm");
+    const counts=quranMeta.meta;
+    if(counts.numSurahs!==114||counts.numJuzs!==30||counts.numHizbs!==60||counts.numRubAlHizbs!==240||counts.numAyahs!==6236)throw new Error("بيانات حفص لا تطابق أعداد المصحف المعتمدة");
+    const toEntry=(number,range,label)=>{
+      const first=range?.first;
+      if(!Array.isArray(first)||first.length!==2)throw new Error("موضع بداية غير صالح في بيانات الفهرس");
+      const surah=Number(first[0]),ayah=Number(first[1]);
+      if(!Number.isInteger(surah)||surah<1||surah>114||!Number.isInteger(ayah)||ayah<1)throw new Error("موضع آية غير صالح في بيانات الفهرس");
+      return {number,start:{surah,ayah},label:label+" "+number};
+    };
+    state.divisions.juz=Array.from({length:30},(_,i)=>toEntry(i+1,quranMeta.getJuzMeta(i+1),"الجزء"));
+    state.divisions.hizb=Array.from({length:60},(_,i)=>toEntry(i+1,quranMeta.getRubAlHizbMeta(i*4+1),"الحزب"));
+    state.divisions.rub=Array.from({length:240},(_,i)=>toEntry(i+1,quranMeta.getRubAlHizbMeta(i+1),"ربع الحزب"));
+    const configs=[["juz","الجزء"],["hizb","الحزب"],["rub","ربع الحزب"]];
+    for(const [kind,label] of configs){
+      const select=$("#"+kind+"Select");
+      const entries=state.divisions[kind];
+      if(entries.length===0)throw new Error("قائمة "+label+" فارغة");
+      select.innerHTML='<option value="">اختر '+label+'</option>'+entries.map(item=>'<option value="'+item.number+'">'+label+" "+item.number+" — "+item.start.surah+":"+item.start.ayah+"</option>").join("");
+      select.disabled=false;
+    }
+    $("#divisionStatus").textContent="تم تحميل والتحقق من 30 جزءًا و60 حزبًا و240 ربع حزب وفق بيانات حفص.";
+  }catch(error){
+    for(const id of ["juzSelect","hizbSelect","rubSelect"]){const select=$("#"+id);select.disabled=true;select.innerHTML='<option value="">الفهرس غير متاح حاليًا</option>';}
+    $("#divisionStatus").textContent="تعذر تحميل مكتبة بيانات التقسيم أو التحقق منها. لن نعرض مواضع غير مؤكدة؛ تحقق من الاتصال ثم أعد المحاولة.";
+    console.error("Quran division metadata unavailable",error);
+  }
 }
 function openDivision(kind,value){
   const item=state.divisions[kind].find(x=>x.number===Number(value));if(!item)return;
