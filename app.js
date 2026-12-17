@@ -199,7 +199,7 @@ async function loadSurahs(){
   }catch(e){setStatus(e.message||"تعذر الاتصال ببيانات السور. تحقق من الإنترنت وحاول مجددًا.",true);$("#surahList").innerHTML='<p class="muted">لم نتمكن من تحميل قائمة موثوقة حاليًا.</p>'}
 }
 function reciterPhoto(reciter){
-  return reciter?.image_url||reciter?.image||reciter?.photo||reciter?.avatar_url||reciter?.thumbnail||"";
+  return reciter?.image_url||reciter?.photoUrl||reciter?.photo_url||reciter?.imageUrl||reciter?.image||reciter?.photo||reciter?.avatar_url||reciter?.thumbnail||"";
 }
 function reciterAvatarMarkup(reciter,large=false){
   const photo=reciterPhoto(reciter),name=reciter?.name||reciter?.name_latin||"قارئ";
@@ -238,7 +238,7 @@ function findRequestedReciter(name){
 }
 function orderedRequestedReciters(){
   const seen=new Set(),rows=[];
-  for(const name of REQUESTED_RECITER_NAMES){
+  for(const name of TOP_RECITER_NAMES){
     const reciter=findRequestedReciter(name);
     if(!reciter)continue;
     const id=reciter.code||reciter.slug;
