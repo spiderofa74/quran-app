@@ -1,8 +1,8 @@
 {
-  "name": "al-mushaf-al-sharif",
-  "version": "0.1.0",
+  "name": "al-quran-al-kareem",
+  "version": "0.2.0",
   "private": true,
-  "description": "Arabic Quran reading and recitation application",
+  "description": "تطبيق القرآن الكريم للقراءة والاستماع والفهرسة",
   "scripts": {
     "build": "node scripts/build-web.js",
     "check": "node --check app.js && node --check scripts/build-web.js"
