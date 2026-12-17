@@ -422,30 +422,14 @@ async function loadRecitations(code){
   }
 }
 function showAudioAyah(number){
-  const ayah=state.currentAyahs.find((a,i)=>(Number(a.number)||i+1)===number)||state.currentAyahs[number-1];
-  if(!ayah)return;
   state.activeAudioAyah=number;
-  const surahName=state.surahs.find(s=>s.number===state.audioSurah)?.name||"القرآن الكريم";
-  $("#audioAyahNumber").textContent=state.audioSurah+":"+number;
-  $("#audioAyahText").textContent=ayah.text;
-  $("#audioSurahName").textContent=surahName;
-  $("#audioAyahHint").textContent="الآية الحالية أثناء التلاوة";
-  $("#screenAyahRef").textContent=state.audioSurah+":"+number;
-  $("#screenAyahText").textContent=ayah.text;
-  $("#screenSurahName").textContent=surahName;
-  const index=state.currentAyahs.findIndex((a,i)=>(Number(a.number)||i+1)===number);
-  const previous=index>0?state.currentAyahs[index-1]:null;
-  const next=index>=0&&index<state.currentAyahs.length-1?state.currentAyahs[index+1]:null;
-  $("#screenPrevAyahRef").textContent=previous?state.audioSurah+":"+(previous.number||index):"بداية السورة";
-  $("#screenPrevAyahText").textContent=previous?.text||"لا توجد آية سابقة";
-  $("#screenNextAyahRef").textContent=next?state.audioSurah+":"+(next.number||index+2):"نهاية السورة";
-  $("#screenNextAyahText").textContent=next?.text||"لا توجد آية تالية";
 }
 function openAudioScreen(reciterName,surahName){
   setAppView("player");
   $("#screenReciterName").textContent=reciterName||"قارئ القرآن الكريم";
   $("#screenSurahName").textContent=surahName||"القرآن الكريم";
-  const artwork=$("#playerReciterImage"),photo=reciterPhoto(state.selectedReciter);if(artwork){artwork.src=photo||"./icon-512.png";artwork.alt=photo?"صورة "+(reciterName||"القارئ"):"شعار القرآن الكريم";}
+  const photo=reciterPhoto(state.selectedReciter)||"./icon-512.png";
+  for(const id of ["#playerReciterImage","#studioReciterImage"]){const artwork=$(id);if(artwork){artwork.src=photo;artwork.alt=reciterPhoto(state.selectedReciter)?"صورة "+(reciterName||"القارئ"):"شعار القرآن الكريم";}}
   $("#audioPlayerScreen").hidden=false;
   document.body.classList.add("player-screen-open");
   state.playerScreenOpen=true;
@@ -622,15 +606,12 @@ async function seekAudioAyah(direction){
   showAudioAyah(Number(row[0]));
 }
 function setAudioStatusWithCredit(message,credit){
-  const status=$("#audioStatus");
-  if(credit?.url&&/^https:\/\/way2quran\.com\//.test(credit.url)){
-    status.innerHTML=escapeHtml(message)+' · المصدر: <a href="'+escapeHtml(credit.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(credit.text||"Way2Quran")+'</a>';
-  }else status.textContent=message;
+  $("#audioStatus").textContent=message;
 }
 async function playSelected(){
   const code=$("#recitationSelect").value,n=Number($("#audioSurahSelect").value);
   if(!code||!n){$("#audioStatus").textContent="اختر القارئ ثم الرواية والسورة أولًا.";return}
-  $("#audioStatus").textContent="جارٍ تجهيز التلاوة ومزامنة الآيات…";
+  $("#audioStatus").textContent="جارٍ تجهيز التلاوة…";
   try{
     const selectedRecitation=state.recitations.find(r=>r.code===code);
     let audioData,timingResult,textResult,credit=null,url=null;
@@ -668,7 +649,7 @@ async function playSelected(){
     if(plugin){
       try{
         await startNativeAudio(url,reciterName,surahName);
-        setAudioStatusWithCredit(state.ayahTimings.length?"التلاوة تعمل في الخلفية؛ ستتغير الآية تلقائيًا أثناء التشغيل.":"التلاوة تعمل في الخلفية. توقيت عرض الآيات غير متاح لهذا التسجيل.",credit);
+        setAudioStatusWithCredit("التلاوة تعمل.",credit);
         return;
       }catch(nativeError){
         state.nativeAudioActive=false;
@@ -683,7 +664,7 @@ async function playSelected(){
     player.src=url;player.load();
     await player.play();
     syncPlayerButton(true);
-    setAudioStatusWithCredit(state.ayahTimings.length?"التلاوة تعمل؛ ستتغير الآية تلقائيًا مع صوت القارئ.":"التلاوة تعمل، لكن التوقيت المتزامن غير متاح لهذا التسجيل؛ يمكنك التنقل يدويًا بين الآيات.",credit);
+    setAudioStatusWithCredit("التلاوة تعمل.",credit);
   }catch(e){$("#audioStatus").textContent=e.message||"تعذر تشغيل التلاوة."}
 }
 $("#searchInput").addEventListener("input",renderSurahs);
