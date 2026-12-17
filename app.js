@@ -230,10 +230,12 @@ async function loadReciters(){
     state.reciters=Array.from(new Map(rows.filter(r=>r.code||r.slug).map(r=>[r.code||r.slug,r])).values())
       .sort((a,b)=>(Number(b.recitation_count)||0)-(Number(a.recitation_count)||0)||String(a.name||"").localeCompare(String(b.name||""),"ar"));
     if(!state.reciters.length)throw new Error("قائمة القراء فارغة.");
+    const countBox=$("#reciterCount");
+    if(countBox)countBox.textContent="إجمالي القراء المحمّلين: "+state.reciters.length+" قارئًا";
     select.innerHTML='<option value="">اختر القارئ من البحث</option>'+state.reciters.map(r=>'<option value="'+escapeHtml(r.code||r.slug)+'">'+escapeHtml(r.name||r.name_latin||r.code)+'</option>').join("");
     select.disabled=false;renderReciterResults();renderFeaturedReciters();
     $("#audioStatus").textContent="تم تحميل "+state.reciters.length+" قارئًا من فهرس MP3Quran. اكتب اسم القارئ للعثور عليه بسرعة.";
-  }catch(e){$("#audioStatus").textContent="تعذر تحميل القراء: "+(e.message||"");$("#reciterResults").textContent="تعذر تحميل القائمة؛ تحقق من الاتصال."}
+  }catch(e){const countBox=$("#reciterCount");if(countBox)countBox.textContent="تعذر تحميل عدد القراء";$("#audioStatus").textContent="تعذر تحميل القراء: "+(e.message||"");$("#reciterResults").textContent="تعذر تحميل القائمة؛ تحقق من الاتصال."}
 }
 function recitationTitle(r){const names=(r.riwayahs||[]).map(x=>x.name||x.code).filter(Boolean);return names.join("، ")||r.name||r.style||r.code||"تلاوة";}
 function renderRecitationCards(){
