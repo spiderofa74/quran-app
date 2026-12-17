@@ -193,7 +193,9 @@ function reciterPhoto(reciter){
 }
 function reciterAvatarMarkup(reciter,large=false){
   const photo=reciterPhoto(reciter),name=reciter?.name||reciter?.name_latin||"قارئ";
-  return photo?'<span class="reciter-avatar'+(large?' reciter-avatar-large':'')+'"><img src="'+escapeHtml(photo)+'" alt="صورة '+escapeHtml(name)+'" loading="lazy" referrerpolicy="no-referrer"></span>':'<span class="reciter-avatar'+(large?' reciter-avatar-large':'')+' reciter-avatar-fallback">ق</span>';
+  return photo
+    ?'<span class="reciter-avatar'+(large?' reciter-avatar-large':'')+'"><img src="'+escapeHtml(photo)+'" alt="صورة '+escapeHtml(name)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.classList.add(\'reciter-avatar-fallback\');this.parentElement.textContent=\'ق\'"></span>'
+    :'<span class="reciter-avatar'+(large?' reciter-avatar-large':'')+' reciter-avatar-fallback">ق</span>';
 }
 function renderFeaturedReciters(){
   const box=$("#featuredReciters");if(!box)return;
@@ -364,7 +366,7 @@ async function startNativeAudio(url,reciterName,surahName){
   await plugin.onAudioEnd({audioId:id},()=>{
     state.nativeAudioActive=false;
     syncPlayerButton(false);
-    $("#audioStatus").textContent="انتهت التلاوة.";
+    playNextSurahAfterEnd().catch(error=>$("#audioStatus").textContent="انتهت السورة، وتعذر تشغيل التالية: "+(error.message||""));
   });
   await plugin.initialize({audioId:id});
   state.nativeAudioActive=true;
@@ -387,6 +389,27 @@ async function toggleNativeAudio(){
     if(status.isPlaying){await plugin.pause({audioId:state.nativeAudioId});syncPlayerButton(false)}
     else{await plugin.play({audioId:state.nativeAudioId});syncPlayerButton(true)}
   }catch(e){$("#audioStatus").textContent="تعذر التحكم في التلاوة: "+(e.message||"")}
+}
+async function playNextSurahAfterEnd(){
+  if(state.autoNextBusy)return;
+  state.autoNextBusy=true;
+  try{
+    const current=Number(state.audioSurah)||0;
+    if(current>=114){
+      $("#audioStatus").textContent="انتهى المصحف الشريف. بارك الله فيك.";
+      syncPlayerButton(false);
+      return;
+    }
+    const next=current+1;
+    const select=$("#audioSurahSelect");
+    if(!select||!$("#recitationSelect").value){
+      $("#audioStatus").textContent="انتهت السورة. اختر القارئ والتلاوة للانتقال للسورة التالية.";
+      return;
+    }
+    select.value=String(next);
+    $("#audioStatus").textContent="انتهت السورة؛ جارٍ تشغيل السورة التالية بالترتيب: "+(state.surahs.find(s=>s.number===next)?.name||next);
+    await playSelected();
+  }finally{state.autoNextBusy=false}
 }
 
 async function seekAudioAyah(direction){
@@ -458,6 +481,7 @@ $("#audioPlayer").addEventListener("timeupdate",()=>{
 });
 $("#audioPlayer").addEventListener("play",()=>syncPlayerButton(true));
 $("#audioPlayer").addEventListener("pause",()=>syncPlayerButton(false));
+$("#audioPlayer").addEventListener("ended",()=>playNextSurahAfterEnd().catch(error=>$("#audioStatus").textContent="انتهت السورة، وتعذر تشغيل التالية: "+(error.message||"")));
 $("#nativeAudioToggle").addEventListener("click",toggleNativeAudio);
 $("#closeAudioScreen").addEventListener("click",()=>closeAudioScreen(true));
 window.addEventListener("popstate",()=>{if(state.playerScreenOpen)closeAudioScreen(false)});
