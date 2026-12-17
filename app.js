@@ -37,12 +37,12 @@ async function openSurah(n,targetAyah=1){
   }catch(e){$("#ayahText").innerHTML='<p class="muted">تعذر تحميل النص الآن. تحقق من الاتصال ثم أعد المحاولة.</p>';setStatus(e.message,true)}
 }
 function normalizeArabic(value){
-  return String(value||"").normalize("NFD").replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").toLocaleLowerCase("ar").trim();
+  return String(value||"").normalize("NFD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").toLocaleLowerCase("ar").trim();
 }
 function searchAyah(){
   const raw=$("#ayahSearchInput").value.trim();
   if(!raw){$("#ayahSearchStatus").textContent="اكتب رقم آية أو كلمة من نص الآية.";return}
-  const reference=raw.match(/^(\\d{1,3})\\s*[:：/]\\s*(\\d{1,3})$/);
+  const reference=raw.match(/^(\d{1,3})\s*[:：/]\s*(\d{1,3})$/);
   if(reference){
     const surah=Number(reference[1]),ayah=Number(reference[2]);
     if(surah<1||surah>114||ayah<1){$("#ayahSearchStatus").textContent="مرجع الآية غير صحيح.";return}
@@ -53,7 +53,7 @@ function searchAyah(){
     $("#ayahSearchStatus").textContent="افتح السورة أولًا للبحث داخل آياتها، أو اكتب مرجعًا مثل 2:255.";
     return;
   }
-  const numeric=raw.match(/^\\d+$/);
+  const numeric=raw.match(/^\d+$/);
   const query=normalizeArabic(raw);
   const index=numeric?Number(raw)-1:state.currentAyahs.findIndex(a=>normalizeArabic(a.text).includes(query));
   if(index<0||index>=state.currentAyahs.length){
