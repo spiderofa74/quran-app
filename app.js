@@ -9,7 +9,7 @@ async function way2quranApi(path){
 }
 
 const $=s=>document.querySelector(s);
-const state={surahs:[],currentSurah:null,currentAyahs:[],recitations:[],reciters:[],selectedReciter:null,ayahTimings:[],activeAudioAyah:0,audioSurah:0,nativeAudioActive:false,nativeAudioId:'quran-main',nativeAudioPoll:null,nativeAudioPollBusy:false,playerDuration:0,playerVolume:1,playerScreenOpen:false,autoNextBusy:false,playerSpeed:1,playerSleepTimer:null,currentAudioUrl:"",repeatCurrentSurah:false,divisions:{juz:[],hizb:[],rub:[]},bookmarks:JSON.parse(localStorage.getItem("quran-bookmarks")||"[]"),last:JSON.parse(localStorage.getItem("quran-last")||"null")};
+const state={surahs:[],currentSurah:null,currentAyahs:[],recitations:[],reciters:[],selectedReciter:null,ayahTimings:[],activeAudioAyah:0,audioSurah:0,nativeAudioActive:false,nativeAudioId:'quran-main',nativeAudioPoll:null,nativeAudioPollBusy:false,playerDuration:0,playerVolume:1,playerScreenOpen:false,autoNextBusy:false,playerSpeed:1,currentAudioUrl:"",repeatCurrentSurah:false,divisions:{juz:[],hizb:[],rub:[]},bookmarks:JSON.parse(localStorage.getItem("quran-bookmarks")||"[]"),last:JSON.parse(localStorage.getItem("quran-last")||"null")};
 let reciterVisibleCount=60;
 async function api(path){const r=await fetch(API+path,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("تعذر تحميل البيانات ("+r.status+")");return r.json()}
 function setStatus(message,error=false){const el=$("#status");el.textContent=message;el.classList.toggle("error",error)}
@@ -706,13 +706,6 @@ $("#screenSpeed").addEventListener("click",()=>{
   $("#screenSpeed").textContent=state.playerSpeed+"x";
   if(state.nativeAudioActive)$("#audioStatus").textContent="تغيير السرعة غير متاح لهذا المشغّل الخلفي حاليًا.";
 });
-$("#screenSleep").addEventListener("click",()=>{
-  if(state.playerSleepTimer){clearTimeout(state.playerSleepTimer);state.playerSleepTimer=null;$("#screenSleep").textContent="☾";$("#audioStatus").textContent="تم إلغاء مؤقت النوم.";return}
-  const minutes=30;
-  state.playerSleepTimer=setTimeout(()=>{if(state.nativeAudioActive)nativeAudioPlugin().pause({audioId:state.nativeAudioId}).catch(()=>{});else $("#audioPlayer").pause();syncPlayerButton(false);state.playerSleepTimer=null;$("#screenSleep").textContent="☾";},minutes*60*1000);
-  $("#screenSleep").textContent="30د";$("#audioStatus").textContent="سيتوقف الصوت بعد 30 دقيقة.";
-});
-
 $("#playerMoreButton").addEventListener("click",()=>{
   const menu=$("#playerOptionsMenu");
   if(menu)menu.hidden=!menu.hidden;
@@ -738,7 +731,6 @@ $("#playerOptionsMenu").addEventListener("click",async e=>{
     }catch(error){if(error?.name!=="AbortError")$("#audioStatus").textContent="تعذرت مشاركة التلاوة."}
     return;
   }
-  if(action==="sleep"){$("#screenSleep").click();return}
   if(action==="choose-surah"){
     closeAudioScreen(true);
     $("#audioSurahSelect").focus();
