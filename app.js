@@ -9,7 +9,7 @@ async function way2quranApi(path){
 }
 
 const $=s=>document.querySelector(s);
-const state={surahs:[],currentSurah:null,currentAyahs:[],recitations:[],reciters:[],selectedReciter:null,ayahTimings:[],activeAudioAyah:0,audioSurah:0,nativeAudioActive:false,nativeAudioId:'quran-main',nativeAudioPoll:null,nativeAudioPollBusy:false,playerDuration:0,playerVolume:1,playerScreenOpen:false,autoNextBusy:false,playerSpeed:1,currentAudioUrl:"",repeatCurrentSurah:false,divisions:{juz:[],hizb:[],rub:[]},bookmarks:JSON.parse(localStorage.getItem("quran-bookmarks")||"[]"),last:JSON.parse(localStorage.getItem("quran-last")||"null")};
+const state={surahs:[],currentSurah:null,currentAyahs:[],recitations:[],reciters:[],selectedReciter:null,ayahTimings:[],activeAudioAyah:0,audioSurah:0,nativeAudioActive:false,nativeAudioId:'quran-main',nativeAudioPoll:null,nativeAudioPollBusy:false,playerDuration:0,playerVolume:1,playerScreenOpen:false,autoNextBusy:false,playerSpeed:1,playerSeeking:false,currentAudioUrl:"",repeatCurrentSurah:false,divisions:{juz:[],hizb:[],rub:[]},bookmarks:JSON.parse(localStorage.getItem("quran-bookmarks")||"[]"),last:JSON.parse(localStorage.getItem("quran-last")||"null")};
 let reciterVisibleCount=60;
 async function api(path){const r=await fetch(API+path,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("تعذر تحميل البيانات ("+r.status+")");return r.json()}
 function setStatus(message,error=false){const el=$("#status");el.textContent=message;el.classList.toggle("error",error)}
@@ -459,15 +459,42 @@ async function togglePlayerPlayback(){
 }
 async function seekPlayerTo(seconds){
   const value=Math.max(0,Number(seconds)||0);
-  if(state.nativeAudioActive&&nativeAudioPlugin())await nativeAudioPlugin().seek({audioId:state.nativeAudioId,timeInSeconds:value});
-  else if($("#audioPlayer").src)$("#audioPlayer").currentTime=value;
+  state.playerSeeking=true;
+  try{
+    if(state.nativeAudioActive&&nativeAudioPlugin()){
+      const plugin=nativeAudioPlugin(),args={audioId:state.nativeAudioId,timeInSeconds:value};
+      await plugin.seek(args);
+      await new Promise(resolve=>setTimeout(resolve,350));
+      let result=await plugin.getCurrentTime({audioId:state.nativeAudioId});
+      let actual=Math.max(0,Number(result.currentTime)||0);
+      if(Math.abs(actual-value)>1.5){
+        await plugin.seek(args);
+        await new Promise(resolve=>setTimeout(resolve,350));
+        result=await plugin.getCurrentTime({audioId:state.nativeAudioId});
+        actual=Math.max(0,Number(result.currentTime)||0);
+      }
+      updatePlayerProgress(actual,state.playerDuration);
+      const nativeSeek=$("#nativeAudioSeek");
+      if(nativeSeek)nativeSeek.value=String(actual);
+      const nativeTime=$("#nativeAudioTime");
+      if(nativeTime)nativeTime.textContent=formatAudioTime(actual);
+    }else if($("#audioPlayer").src){
+      const player=$("#audioPlayer");
+      player.currentTime=value;
+      updatePlayerProgress(player.currentTime,player.duration);
+    }
+  }finally{
+    state.playerSeeking=false;
+  }
 }
 function updatePlayerProgress(current,duration){
   const now=Number(current)||0,total=Number(duration)||0;
   $("#screenSeek").max=String(Math.max(1,total));
-  if(!$("#screenSeek").matches(":active"))$("#screenSeek").value=String(Math.min(now,total||now));
-  $("#screenCurrentTime").textContent=formatAudioTime(now);
-  $("#screenDuration").textContent=total?formatAudioTime(total):"--:--";
+  if(!state.playerSeeking&&!$("#screenSeek").matches(":active"))$("#screenSeek").value=String(Math.min(now,total||now));
+  if(!state.playerSeeking){
+    $("#screenCurrentTime").textContent=formatAudioTime(now);
+    $("#screenDuration").textContent=total?formatAudioTime(total):"--:--";
+  }
 }
 function normalizeAyahTimings(rows){
   if(!Array.isArray(rows))return[];
@@ -499,6 +526,7 @@ function startNativeAudioClock(){
     try{
       const result=await plugin.getCurrentTime({audioId:state.nativeAudioId});
       const seconds=Number(result.currentTime)||0;
+      if(state.playerSeeking)return;
       syncAudioAyah(seconds*1000);
       const seek=$("#nativeAudioSeek");
       if(seek&&!seek.matches(":active"))seek.value=String(seconds);
@@ -773,7 +801,15 @@ window.addEventListener("popstate",()=>{if(state.playerScreenOpen)closeAudioScre
 $("#screenPlayPause").addEventListener("click",()=>togglePlayerPlayback().catch(e=>$("#audioStatus").textContent=e.message||"تعذر التحكم في الصوت."));
 $("#screenPrevAyah").addEventListener("click",()=>navigatePlayerSurah(-1));
 $("#screenNextAyah").addEventListener("click",()=>navigatePlayerSurah(1));
-$("#screenSeek").addEventListener("change",e=>seekPlayerTo(e.target.value).catch(()=>{}));
+$("#screenSeek").addEventListener("pointerdown",()=>{state.playerSeeking=true;});
+$("#screenSeek").addEventListener("input",e=>{
+  const value=Number(e.target.value)||0;
+  $("#screenCurrentTime").textContent=formatAudioTime(value);
+});
+$("#screenSeek").addEventListener("change",e=>seekPlayerTo(e.target.value).catch(error=>{
+  state.playerSeeking=false;
+  $("#audioStatus").textContent="تعذر تقديم التلاوة: "+(error?.message||"حاول مرة أخرى.");
+}));
 $("#screenSpeed").addEventListener("click",async()=>{
   const speeds=[1,1.25,1.5,1.75,2],i=speeds.indexOf(state.playerSpeed);
   const nextSpeed=speeds[(i+1)%speeds.length];
