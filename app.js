@@ -603,33 +603,56 @@ async function playNextSurahAfterEnd(){
 }
 
 async function seekAudioAyah(direction){
-  const timings=state.ayahTimings;
-  if(timings.length){
-    const current=timings.findIndex(row=>Number(row[0])===state.activeAudioAyah);
-    const nextIndex=Math.max(0,Math.min(timings.length-1,(current<0?0:current)+direction));
-    const row=timings[nextIndex];if(!row)return;
-    const seconds=Math.max(0,Number(row[1])/1000);
-    if(state.nativeAudioActive)await nativeAudioPlugin().seek({audioId:state.nativeAudioId,timeInSeconds:seconds});
-    else if($("#audioPlayer").src)$("#audioPlayer").currentTime=seconds;
-    showAudioAyah(Number(row[0]));
-    return;
+  try{
+    const plugin=nativeAudioPlugin();
+    const native=!!(state.nativeAudioActive&&plugin);
+    const player=$("#audioPlayer");
+    if(!native&&!player.src){
+      $("#audioStatus").textContent="ابدأ تشغيل التلاوة أولًا.";
+      return;
+    }
+    let currentTime=0;
+    if(native){
+      const result=await plugin.getCurrentTime({audioId:state.nativeAudioId});
+      currentTime=Math.max(0,Number(result.currentTime)||0);
+    }else currentTime=Math.max(0,Number(player.currentTime)||0);
+
+    let targetAyah=0,targetSeconds=0;
+    const timings=state.ayahTimings;
+    if(timings.length){
+      let currentIndex=timings.findIndex(row=>currentTime*1000>=row[1]&&currentTime*1000<row[2]);
+      if(currentIndex<0){
+        for(let i=0;i<timings.length;i++)if(timings[i][1]<=currentTime*1000)currentIndex=i;
+        if(currentIndex<0)currentIndex=0;
+      }
+      const nextIndex=Math.max(0,Math.min(timings.length-1,currentIndex+(direction<0?-1:1)));
+      targetAyah=Number(timings[nextIndex][0]);
+      targetSeconds=Math.max(0,Number(timings[nextIndex][1])/1000);
+    }else{
+      const count=state.currentAyahs.length;
+      const duration=native?Number(state.playerDuration):Number(player.duration);
+      if(!count||!Number.isFinite(duration)||duration<=0){
+        $("#audioStatus").textContent="تعذر تحديد مواضع الآيات في هذا التسجيل.";
+        return;
+      }
+      const currentIndex=Math.max(0,Math.min(count-1,Math.floor(currentTime/duration*count)));
+      const nextIndex=Math.max(0,Math.min(count-1,currentIndex+(direction<0?-1:1)));
+      targetAyah=nextIndex+1;
+      targetSeconds=duration*nextIndex/count;
+    }
+    if(native){
+      await plugin.seek({audioId:state.nativeAudioId,timeInSeconds:targetSeconds});
+      const result=await plugin.getCurrentTime({audioId:state.nativeAudioId});
+      updatePlayerProgress(Number(result.currentTime)||targetSeconds,state.playerDuration);
+    }else{
+      player.currentTime=targetSeconds;
+      updatePlayerProgress(targetSeconds,player.duration);
+    }
+    showAudioAyah(targetAyah);
+    $("#audioStatus").textContent="الآية "+targetAyah;
+  }catch(error){
+    $("#audioStatus").textContent="تعذر الانتقال بين الآيات: "+(error?.message||"حاول مرة أخرى.");
   }
-  const count=state.currentAyahs.length;
-  const duration=state.nativeAudioActive?state.playerDuration:Number($("#audioPlayer").duration);
-  if(!count||!Number.isFinite(duration)||duration<=0){
-    $("#audioStatus").textContent="لا تتوفر بيانات كافية للتنقل بين الآيات في هذا التسجيل.";
-    return;
-  }
-  let currentTime=0;
-  if(state.nativeAudioActive){
-    try{currentTime=Number((await nativeAudioPlugin().getCurrentTime({audioId:state.nativeAudioId})).currentTime)||0}catch(_){}
-  }else currentTime=Number($("#audioPlayer").currentTime)||0;
-  const currentIndex=Math.max(0,Math.min(count-1,Math.floor(currentTime/duration*count)));
-  const nextIndex=Math.max(0,Math.min(count-1,currentIndex+direction));
-  const seconds=duration*nextIndex/count;
-  if(state.nativeAudioActive)await nativeAudioPlugin().seek({audioId:state.nativeAudioId,timeInSeconds:seconds});
-  else $("#audioPlayer").currentTime=seconds;
-  showAudioAyah(nextIndex+1);
 }
 function setAudioStatusWithCredit(message,credit){
   $("#audioStatus").textContent=message;
