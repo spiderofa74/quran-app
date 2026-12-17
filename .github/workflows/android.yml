@@ -21,6 +21,7 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npx cap add android
+      - run: node scripts/patch-android.js
       - run: npx cap sync android
       - name: Build debug APK
         run: cd android && ./gradlew assembleDebug
