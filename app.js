@@ -1,6 +1,6 @@
 const API="https://api.mp3quran.net/v4";
 const $=s=>document.querySelector(s);
-const state={surahs:[],currentSurah:null,currentAyahs:[],recitations:[],reciters:[],selectedReciter:null,ayahTimings:[],activeAudioAyah:0,audioSurah:0,nativeAudioActive:false,nativeAudioId:'quran-main',nativeAudioPoll:null,nativeAudioPollBusy:false,playerScreenOpen:false,playerSpeed:1,playerSleepTimer:null,divisions:{juz:[],hizb:[],rub:[]},bookmarks:JSON.parse(localStorage.getItem("quran-bookmarks")||"[]"),last:JSON.parse(localStorage.getItem("quran-last")||"null")};
+const state={surahs:[],currentSurah:null,currentAyahs:[],recitations:[],reciters:[],selectedReciter:null,ayahTimings:[],activeAudioAyah:0,audioSurah:0,nativeAudioActive:false,nativeAudioId:'quran-main',nativeAudioPoll:null,nativeAudioPollBusy:false,playerScreenOpen:false,autoNextBusy:false,playerSpeed:1,playerSleepTimer:null,divisions:{juz:[],hizb:[],rub:[]},bookmarks:JSON.parse(localStorage.getItem("quran-bookmarks")||"[]"),last:JSON.parse(localStorage.getItem("quran-last")||"null")};
 async function api(path){const r=await fetch(API+path,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("تعذر تحميل البيانات ("+r.status+")");return r.json()}
 function setStatus(message,error=false){const el=$("#status");el.textContent=message;el.classList.toggle("error",error)}
 function safeText(value){return String(value??"")}
