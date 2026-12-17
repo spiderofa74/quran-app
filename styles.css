@@ -195,3 +195,62 @@ body.dark .ayah-reading-card.ayah-target{background:rgba(184,143,59,.17)}
   }
   .audio-player-screen .player-bottom-controls button{height:48px;font-size:21px}
 }
+
+/* Premium Arabic-first iOS-inspired glass interface */
+:root{color-scheme:dark;--green:#173d59;--gold:#d4bd8c;--muted:#aab9cb;--surface:rgba(255,255,255,.075);--line:rgba(255,255,255,.16);--soft:rgba(255,255,255,.09)}
+html{background:#07111f;scroll-behavior:smooth}
+body{color:#eef4fc;background:radial-gradient(ellipse at 14% 0%,rgba(48,103,151,.28),transparent 42%),radial-gradient(ellipse at 88% 24%,rgba(50,82,133,.2),transparent 38%),linear-gradient(145deg,#07111f 0%,#0c1b30 52%,#07111f 100%);background-attachment:fixed}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(7,17,31,.68);border-bottom:1px solid rgba(255,255,255,.12);backdrop-filter:blur(28px) saturate(175%);-webkit-backdrop-filter:blur(28px) saturate(175%)}
+.brand-mark{border-radius:16px;background:rgba(255,255,255,.07);box-shadow:inset 0 1px rgba(255,255,255,.22)}
+.brand small,.welcome p,.continue-card p,.count,.muted{color:#aebdd0}
+.welcome h1,.section-heading h2,.reader-head h2{color:#f3f7fc}
+.eyebrow{color:#d9c28e}
+.continue-card,.division-panel,.reader,.audio-panel,.info-strip,.global-ayah-search,.surah-item,.search-box,.ayah-result{background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.045));border:1px solid rgba(255,255,255,.17);backdrop-filter:blur(26px) saturate(165%);-webkit-backdrop-filter:blur(26px) saturate(165%);box-shadow:0 16px 42px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.14)}
+.continue-card{background:linear-gradient(125deg,rgba(28,75,111,.72),rgba(24,49,83,.64));border-color:rgba(255,255,255,.2)}
+.light-button,.outline-button{color:#eef5ff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.23);border-radius:999px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.search-box{color:#dce8f6}
+.search-box input,.division-controls select,.audio-controls select{color:#f2f6fc;background:rgba(255,255,255,.075)}
+.search-box input::placeholder,.studio-input::placeholder{color:#aebbd0}
+.division-panel label,.audio-controls label{color:#bdcadd}
+.division-controls select,.audio-controls select{border:1px solid rgba(255,255,255,.18);border-radius:15px}
+.surah-item{color:#f1f5fb;border-radius:20px}
+.surah-number{background:rgba(255,255,255,.1);color:#e4d2a7;border-radius:14px}
+.surah-detail{color:#aabbd0}
+.reader,.division-panel,.global-ayah-search,.audio-panel,.info-strip{border-radius:26px}
+.reader-head{background:rgba(8,21,38,.86);border-color:rgba(255,255,255,.13)}
+.ayah-text{background:transparent}
+.ayah-reading-card{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.15);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.ayah-reading-text{color:#f2f5fb}
+.ayah-reading-card.ayah-target{background:rgba(211,179,111,.17);border-color:rgba(223,193,132,.58)}
+.audio-studio{background:linear-gradient(145deg,rgba(13,34,59,.82),rgba(4,13,27,.82));border-color:rgba(255,255,255,.17)}
+.audio-studio .studio-input,.audio-studio .audio-controls select,.reciter-result,.selected-reciter,.recitation-card{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.16);color:#f4f7fc;backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%)}
+.reciter-results{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:10px;max-height:390px}
+.reciter-result{min-height:78px;border-radius:20px;padding:12px;box-shadow:inset 0 1px rgba(255,255,255,.12),0 10px 25px rgba(0,0,0,.13)}
+.reciter-result:hover{background:rgba(255,255,255,.13);border-color:rgba(207,183,133,.5)}
+.reciter-avatar{width:54px;height:54px;flex:0 0 54px;overflow:hidden;border:1px solid rgba(255,255,255,.26);background:linear-gradient(145deg,rgba(77,137,187,.65),rgba(255,255,255,.1));box-shadow:0 5px 16px #0004}
+.reciter-avatar img{width:100%;height:100%;object-fit:cover}
+.reciter-avatar-large{width:64px;height:64px;flex-basis:64px}
+.reciter-avatar-fallback{display:grid;place-items:center;color:#f0d9a6;font-family:serif;font-size:25px}
+.reciter-card-copy,.selected-reciter-copy{display:grid;gap:5px;min-width:0;flex:1}
+.reciter-card-copy strong,.selected-reciter-copy strong{font-size:14px;color:#f6f8fc}
+.reciter-card-copy small,.selected-reciter-copy small{font-size:10px;color:#b5c3d6}
+.selected-reciter{border-radius:22px;padding:13px}
+.recitation-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.recitation-card{display:flex;align-items:center;gap:12px;min-height:75px;padding:13px;text-align:right;border-radius:19px;box-shadow:inset 0 1px rgba(255,255,255,.12),0 10px 25px rgba(0,0,0,.13)}
+.recitation-card.is-selected{border-color:rgba(226,198,137,.8);background:linear-gradient(135deg,rgba(202,165,95,.22),rgba(255,255,255,.1));box-shadow:0 0 0 2px rgba(224,193,130,.13),inset 0 1px rgba(255,255,255,.2)}
+.recitation-symbol{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:15px;background:rgba(255,255,255,.1);color:#e5d0a1;font-size:24px}
+.recitation-card-copy{display:grid;gap:5px;flex:1;min-width:0}
+.recitation-card-copy strong{font-size:13px;color:#f6f8fc}
+.recitation-card-copy small{font-size:11px;color:#b6c4d7}
+.recitation-check{color:#e5d0a1;font-size:20px}
+.live-ayah-card{border-color:rgba(163,195,240,.3);box-shadow:inset 0 0 35px rgba(69,123,201,.13),0 14px 32px #0004}
+.player-artwork{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.035));border-color:rgba(255,255,255,.18);backdrop-filter:blur(28px)}
+.player-artwork img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;border-radius:inherit;filter:none}
+.player-bottom-controls{width:min(calc(100% - 12px),460px);min-height:76px;margin:12px auto 8px;padding:9px 17px;border:1px solid rgba(255,255,255,.26);border-radius:999px;background:linear-gradient(120deg,rgba(255,255,255,.19),rgba(127,166,214,.1) 52%,rgba(255,255,255,.13));box-shadow:0 16px 40px rgba(0,0,0,.38),inset 0 1px 1px rgba(255,255,255,.32);backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%)}
+.player-bottom-controls button{height:54px;border-radius:50%;color:#f4f7fd;font-size:23px}
+.player-bottom-controls button:active{background:rgba(255,255,255,.18)}
+body.dark{background:linear-gradient(145deg,#07111f,#0c1b30 55%,#07111f);color:#eef4fc}
+body.dark .welcome h1,body.dark .ayah-reading-text{color:#f3f7fc}
+body.dark .continue-card,body.dark .division-panel,body.dark .reader,body.dark .audio-panel,body.dark .info-strip,body.dark .global-ayah-search,body.dark .surah-item,body.dark .search-box{background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.045));border-color:rgba(255,255,255,.17)}
+body.dark .reader-head{background:rgba(8,21,38,.9)}
+@media(max-width:620px){.reciter-results,.recitation-options{grid-template-columns:1fr}.player-bottom-controls{width:calc(100% - 10px);min-height:68px;padding:7px 12px}.player-bottom-controls button{height:49px}}
