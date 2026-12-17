@@ -539,6 +539,12 @@ async function startNativeAudio(url,reciterName,surahName){
   await plugin.onAudioEnd({audioId:id},()=>{
     state.nativeAudioActive=false;
     if(state.nativeAudioPoll){clearInterval(state.nativeAudioPoll);state.nativeAudioPoll=null;}
+    if(state.repeatCurrentSurah){
+      plugin.seek({audioId:id,timeInSeconds:0}).then(()=>plugin.play({audioId:id})).then(()=>{
+        state.nativeAudioActive=true;syncPlayerButton(true);startNativeAudioClock();
+      }).catch(error=>$("#audioStatus").textContent="تعذر تكرار السورة: "+(error.message||""));
+      return;
+    }
     syncPlayerButton(false);
     playNextSurahAfterEnd().catch(error=>$("#audioStatus").textContent="انتهت السورة، وتعذر تشغيل التالية: "+(error.message||""));
   });
