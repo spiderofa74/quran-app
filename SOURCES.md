@@ -24,3 +24,11 @@
 
 ## تنبيه إصدار
 الواجهة الحالية تستدعي نص السورة من MP3Quran API. لم يتم بعد تضمين ملف Tanzil محليًا أو إكمال تدقيق مستقل لكل آية؛ لذلك لا تعتبر هذه النسخة إصدارًا قرآنيًا نهائيًا قبل استكمال مراجعة المصدر والترخيص واختبارات النص.
+
+## أصوات الطبيعة (تسجيلات مستقلة)
+- صوت النار: "Fire Crackle.wav" — Dma62، CC0 1.0، Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Fire_Crackle.wav
+- المطر والرعد والطيور: "Rain thunder and birds.ogg" — ezwa، ملكية عامة، Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Rain_thunder_and_birds.ogg
+- النسيم والطيور: "Gentle breeze and birds singing.ogg" — ezwa، ملكية عامة، Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Gentle_breeze_and_birds_singing.ogg
+- أجواء الغابة: "20090610 0 ambience.ogg" — nille، ملكية عامة، Wikimedia Commons: https://commons.wikimedia.org/wiki/File:20090610_0_ambience.ogg
+- أمواج البحر: "Waves.ogg" — Dsw4، ملكية عامة، Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Waves.ogg
+- الأصوات تُبث من Wikimedia Commons ولا تُنسخ إلى ملفات التطبيق. يجب إبقاء بيانات النسب والتراخيص أعلاه عند إعادة الاستخدام.
