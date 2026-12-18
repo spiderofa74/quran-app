@@ -522,3 +522,12 @@ body{background:radial-gradient(ellipse at 50% -10%,#243e68 0,transparent 45%),l
 .player-ayah-card{border-color:rgba(215,190,139,.72)}
 footer{color:#a8b7ca}
 .library-free-label{display:inline-flex;margin-top:14px;padding:7px 12px;border:1px solid rgba(226,194,125,.4);border-radius:99px;background:rgba(226,194,125,.12);color:#f1d69c;font-size:11px;font-weight:700}
+
+/* Compact Quranify-inspired controls above the player artwork */
+.player-quick-bar{width:100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin:0 auto 4px;padding:0 4px}
+.player-quick-chip,.player-quick-settings{min-height:40px;border:1px solid rgba(183,202,232,.28);border-radius:24px;background:rgba(22,34,58,.72);color:#e8f0ff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font:inherit}
+.player-quick-chip{padding:0 15px;font-size:12px}
+.player-quick-chip.active{border-color:#d7b978;background:rgba(215,185,120,.2);color:#f5dfad}
+.player-quick-reference{justify-self:center;color:#b9c9e2;font-size:12px;direction:rtl}
+.player-quick-settings{width:42px;height:42px;padding:0;font-size:19px}
+.player-quick-bar button:active{transform:scale(.96)}
