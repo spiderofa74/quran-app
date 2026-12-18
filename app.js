@@ -917,7 +917,7 @@ async function downloadCurrentSurah(){
       });
       await fs.Filesystem.mkdir({path:"Quran/Downloads",directory:fs.Directory.Documents,recursive:true}).catch(()=>{});
       const result=await fs.Filesystem.downloadFile({url,path,directory:fs.Directory.Documents,progress:true});
-      $("#audioStatus").textContent="اكتمل التحميل. حُفظ الملف في Documents/Quran/Downloads.";
+      $("#audioStatus").textContent="اكتمل التحميل. حُفظ الملف في Documents/Quran/Downloads.";recordDownload(path.split("/").pop());
       button.textContent="تم التحميل ✓";
       return result;
     }
@@ -928,7 +928,7 @@ async function downloadCurrentSurah(){
     const anchor=document.createElement("a");
     anchor.href=objectUrl;anchor.download=path.split("/").pop();document.body.appendChild(anchor);anchor.click();anchor.remove();
     setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
-    $("#audioStatus").textContent="بدأ تنزيل السورة.";
+    $("#audioStatus").textContent="بدأ تنزيل السورة.";recordDownload(path.split("/").pop());
   }catch(error){
     $("#audioStatus").textContent="تعذر حفظ السورة على الجهاز: "+(error.message||"تحقق من مساحة التخزين والاتصال.");
     button.textContent="إعادة المحاولة";
@@ -964,7 +964,7 @@ $("#closeReader").addEventListener("click",()=>{
   history.replaceState(null,"",location.pathname+location.search);
 });
 $("#screenCast").addEventListener("click",()=>$("#audioStatus").textContent="استخدم قائمة الأجهزة المتصلة في إعدادات الصوت بهاتفك.");
-$("#screenQueue").addEventListener("click",()=>$("#audioStatus").textContent="التلاوة الحالية: "+($("#screenSurahName").textContent||"السورة المحددة"));
+ $("#screenQueue").addEventListener("click",()=>setAppView("library"));
 $("#nativeAudioSeek").addEventListener("change",async e=>{
   if(!state.nativeAudioActive)return;
   const seconds=Number(e.target.value)||0;
@@ -984,10 +984,74 @@ $("#homeSearch").addEventListener("input",e=>{
   $("#searchInput").value=value;renderSurahs();
   $("#reciterSearch").value=value;renderReciterResults();
 });
+
+const AMBIENT_TRACKS={
+ fire:{name:"صوت النار",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/Fire_Crackle.wav",credit:"Dma62 · CC0 1.0"},
+ rain:{name:"صوت المطر",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/Rain_thunder_and_birds.ogg",credit:"ezwa · الملكية العامة"},
+ birds:{name:"الطيور والنسيم",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/Gentle_breeze_and_birds_singing.ogg",credit:"ezwa · الملكية العامة"},
+ forest:{name:"أجواء الغابة",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/20090610_0_ambience.ogg",credit:"nille · الملكية العامة"},
+ waves:{name:"أمواج البحر",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/Waves.ogg",credit:"Wikimedia Commons · راجع صفحة الملف للترخيص"}
+};
+function readLocalList(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}catch(_){return[]}}
+function saveLocalList(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function renderLibrary(){
+ const playlist=readLocalList("quran-playlists"),downloads=readLocalList("quran-download-history"),stats=JSON.parse(localStorage.getItem("quran-listen-stats")||'{"seconds":0,"sessions":0,"surahs":[]}');
+ const list=$("#playlistList"),historyBox=$("#downloadHistory");
+ list.innerHTML=playlist.length?playlist.map((item,i)=>'<div class="library-row"><span>♫</span><div class="library-row-copy"><strong>'+escapeHtml(item.surahName)+' — '+escapeHtml(item.reciterName)+'</strong><small>أضيفت إلى قائمة التشغيل</small></div><button type="button" data-playlist-play="'+i+'">اختيار</button><button type="button" data-playlist-remove="'+i+'">حذف</button></div>').join(""):'<p class="muted small">لم تضف تلاوات إلى القائمة بعد.</p>';
+ historyBox.innerHTML=downloads.length?downloads.slice().reverse().map(item=>'<div class="library-row"><span>⬇</span><div class="library-row-copy"><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.date||"تم التنزيل")+'</small></div></div>').join(""):'<p class="muted small">لا توجد تنزيلات مسجلة بعد.</p>';
+ $("#statMinutes").textContent=Math.floor((stats.seconds||0)/60).toLocaleString("ar");
+ $("#statSessions").textContent=(stats.sessions||0).toLocaleString("ar");
+ $("#statSurahs").textContent=(stats.surahs||[]).length.toLocaleString("ar");
+ list.querySelectorAll("[data-playlist-remove]").forEach(b=>b.addEventListener("click",()=>{const rows=readLocalList("quran-playlists");rows.splice(Number(b.dataset.playlistRemove),1);saveLocalList("quran-playlists",rows);renderLibrary()}));
+ list.querySelectorAll("[data-playlist-play]").forEach(b=>b.addEventListener("click",()=>{const item=readLocalList("quran-playlists")[Number(b.dataset.playlistPlay)];if(!item)return;setAppView("player");if(item.recitationCode)$("#recitationSelect").value=item.recitationCode;if(item.surah)$("#audioSurahSelect").value=String(item.surah);playSelected()}));
+}
+function recordDownload(name){
+ const rows=readLocalList("quran-download-history");
+ rows.push({name,date:new Date().toLocaleString("ar-EG")});
+ saveLocalList("quran-download-history",rows.slice(-100));
+ renderLibrary();
+}
+function recordListening(seconds){
+ const delta=Math.max(0,Math.min(5,Number(seconds)||0));if(!delta)return;
+ const stats=JSON.parse(localStorage.getItem("quran-listen-stats")||'{"seconds":0,"sessions":0,"surahs":[]}');
+ stats.seconds=(stats.seconds||0)+delta;
+ if(state.audioSurah&&!stats.surahs.includes(state.audioSurah))stats.surahs.push(state.audioSurah);
+ if(!stats._sessionActive){stats.sessions=(stats.sessions||0)+1;stats._sessionActive=true}
+ localStorage.setItem("quran-listen-stats",JSON.stringify(stats));
+}
+let lastTrackedAudioTime=0;
+function setupLibraryFeatures(){
+ const ambient=$("#ambientAudio");
+ document.querySelectorAll("[data-ambient]").forEach(button=>button.addEventListener("click",async()=>{
+  const key=button.dataset.ambient,track=AMBIENT_TRACKS[key];if(!track)return;
+  document.querySelectorAll("[data-ambient]").forEach(x=>x.classList.toggle("active",x===button));
+  if(ambient.dataset.track===key&&!ambient.paused){ambient.pause();button.classList.remove("active");$("#ambientStatus").textContent="تم إيقاف "+track.name;return}
+  ambient.pause();ambient.src=track.url;ambient.dataset.track=key;
+  try{await ambient.play();$("#ambientStatus").textContent="يعمل الآن: "+track.name+" · "+track.credit}
+  catch(error){$("#ambientStatus").textContent="تعذر تشغيل الصوت. تحقق من الاتصال ثم اضغط مرة أخرى."}
+ }));
+ $("#stopAmbient").addEventListener("click",()=>{ambient.pause();document.querySelectorAll("[data-ambient]").forEach(x=>x.classList.remove("active"));$("#ambientStatus").textContent="تم إيقاف أصوات الطبيعة."});
+ $("#addCurrentToPlaylist").addEventListener("click",()=>{
+  const code=$("#recitationSelect").value,surah=Number($("#audioSurahSelect").value);
+  if(!code||!surah){$("#ambientStatus").textContent="اختر قارئًا وتلاوة وسورة أولًا.";return}
+  const item={recitationCode:code,surah,surahName:$("#screenSurahName").textContent||state.surahs.find(x=>x.number===surah)?.name||"سورة",reciterName:$("#screenReciterName").textContent||state.selectedReciter?.name||"قارئ"};
+  const rows=readLocalList("quran-playlists");if(!rows.some(x=>x.recitationCode===code&&x.surah===surah))rows.push(item);
+  saveLocalList("quran-playlists",rows);renderLibrary();$("#ambientStatus").textContent="تمت إضافة التلاوة إلى قائمة التشغيل.";
+ });
+ $("#audioPlayer").addEventListener("timeupdate",()=>{
+  const now=$("#audioPlayer").currentTime||0,delta=now-lastTrackedAudioTime;
+  if(!$("#audioPlayer").paused&&delta>0&&delta<=5)recordListening(delta);
+  lastTrackedAudioTime=now;
+ });
+ $("#audioPlayer").addEventListener("play",()=>{lastTrackedAudioTime=$("#audioPlayer").currentTime||0});
+ renderLibrary();
+}
+
 function setAppView(view){
-  const allowed=["index","reader","player"];
+  const allowed=["index","reader","player","library"];
   if(!allowed.includes(view))view="index";
   document.body.dataset.view=view;
+  if(view==="library"){ $("#libraryPanel").hidden=false; } else { $("#libraryPanel").hidden=true; }
   if(view==="reader"){
     document.body.classList.add("reading-open");
     $("#reader").classList.remove("hidden");
@@ -1022,5 +1086,5 @@ $("#themeButtonHero").addEventListener("click",()=>$("#themeButton").click());
 $("#bookmarkButtonHero").addEventListener("click",()=>$("#bookmarkButton").click());
 $("#homeFavorites").addEventListener("click",()=>$("#bookmarkButton").click());
 if(localStorage.getItem("quran-theme")==="dark")document.body.classList.add("dark");
-updateContinue();setAppView("index");loadSurahs();loadReciters();loadDivisionIndexes();
+setupLibraryFeatures();updateContinue();setAppView("index");loadSurahs();loadReciters();loadDivisionIndexes();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
