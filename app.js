@@ -1052,20 +1052,27 @@ async function startNativeAmbient(){
  nativeAmbientStarting=true;
  try{
   await stopNativeAmbient(true);
+  let markAmbientReady;
+  const ambientReady=new Promise(resolve=>{markAmbientReady=resolve;});
   await plugin.create({
    audioId:NATIVE_AMBIENT_ID,audioSource:track.url,
+   friendlyTitle:track.name,useForNotification:false,
    isBackgroundMusic:true,loop:true
   });
+  await plugin.onAudioReady({audioId:NATIVE_AMBIENT_ID},()=>markAmbientReady());
   await plugin.initialize({audioId:NATIVE_AMBIENT_ID});
-  await plugin.setVolume({audioId:NATIVE_AMBIENT_ID,volume:0.35});
+  await Promise.race([ambientReady,new Promise(resolve=>setTimeout(resolve,12000))]);
+  await plugin.setVolume({audioId:NATIVE_AMBIENT_ID,volume:0.70});
   await plugin.play({audioId:NATIVE_AMBIENT_ID});
+  const playing=await plugin.isPlaying({audioId:NATIVE_AMBIENT_ID});
+  if(!playing.isPlaying)throw new Error("لم يبدأ تشغيل المؤثر الصوتي");
   nativeAmbientReady=true;
   ambient.pause();
-  $("#ambientStatus").textContent="يعمل مع التلاوة: "+track.name+" · مستوى صوت هادئ";
+  $("#ambientStatus").textContent="يعمل مع التلاوة: "+track.name+" · مستوى المؤثر 70٪";
   return true;
  }catch(error){
   nativeAmbientReady=false;
-  $("#ambientStatus").textContent="تعذر مزج المؤثر مع التلاوة: "+(error?.message||"أعد المحاولة.");
+  $("#ambientStatus").textContent="تعذر تشغيل المؤثر مع التلاوة: "+(error?.message||"تحقق من الاتصال ثم أعد المحاولة.");
   return false;
  }finally{nativeAmbientStarting=false}
 }
