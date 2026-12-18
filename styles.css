@@ -450,3 +450,13 @@ body[data-view="reader"] .app-tabbar{display:none!important}
 .player-options-menu button:active{background:rgba(226,198,137,.18)}
 .player-options-menu button+button{border-top:1px solid rgba(255,255,255,.07)}
 .player-options-menu button:disabled{opacity:.55}
+
+/* Current verse overlay opened by the Quran (ق) control */
+.player-ayah-overlay{position:fixed;z-index:15000;inset:0;display:grid;place-items:center;padding:22px;background:rgba(0,0,0,.62)}
+.player-ayah-overlay[hidden]{display:none!important}
+.player-ayah-card{width:min(100%,560px);padding:24px 20px;border:2px solid rgba(205,220,246,.7);border-radius:28px;background:radial-gradient(ellipse at 18% 8%,#102f83 0,transparent 68%),linear-gradient(145deg,#071b50,#020a1d 88%);box-shadow:0 22px 60px #000b;color:#fff}
+.player-ayah-reference{display:block;width:max-content;margin-inline-start:auto;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.15);font-size:12px}
+.player-ayah-card p{margin:18px 0 0;line-height:1.9}
+#playerAyahArabic{font-family:serif;font-size:clamp(23px,6vw,34px);text-align:center}
+#playerAyahTranslation{font-size:clamp(14px,3.8vw,18px);text-align:left;color:#e3eaf8}
+.player-ayah-close{position:absolute;top:max(20px,env(safe-area-inset-top));right:20px;width:42px;height:42px;border:0;border-radius:50%;background:#20232c;color:white;font-size:28px}
