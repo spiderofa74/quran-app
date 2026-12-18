@@ -77,35 +77,20 @@
     <p id="audioStatus" class="muted small studio-status">ابحث عن القارئ، ثم اختر الرواية والسورة لبدء الاستماع.</p>
   </section>
 
-  <section id="libraryPanel" class="library-panel" hidden aria-label="مكتبتي">
-    <section class="dashboard-welcome"><div><span class="eyebrow">مركز التحكم</span><h2>لوحة التحكم</h2><p>إدارة إعدادات التطبيق ومكتبتك الصوتية من مكان واحد.</p></div><span class="dashboard-mark">⚙</span></section>
-<section class="dashboard-section"><div class="library-section-title"><div><span class="eyebrow">تخصيص التطبيق</span><h3>الإعدادات العامة</h3></div></div><div class="dashboard-settings-grid"><label class="dashboard-setting"><span>لغة الواجهة</span><select id="dashboardLanguage"><option value="ar">العربية</option><option value="en">English</option></select></label><label class="dashboard-setting"><span>مظهر التطبيق</span><select id="dashboardTheme"><option value="dark">داكن</option><option value="light">فاتح</option><option value="system">حسب الجهاز</option></select></label></div><p id="dashboardSettingsStatus" class="muted small">يمكنك تغيير تفضيلات العرض في أي وقت.</p></section>
-<section class="dashboard-section"><div class="library-section-title"><div><span class="eyebrow">استماع دون اتصال</span><h3>تثبيت أصوات الطبيعة</h3></div><span class="dashboard-icon">♫</span></div><p class="muted small">احفظ أصوات النار والمطر والطيور والغابة والأمواج على جهازك للاستماع إليها دون اتصال، إذا سمح مصدر الصوت بذلك.</p><button id="installAmbientSounds" class="dashboard-primary" type="button">⬇ تثبيت جميع الأصوات</button><p id="ambientInstallStatus" class="muted small" aria-live="polite">لم يتم فحص الأصوات بعد.</p></section>
-<section class="dashboard-section"><div class="library-section-title"><div><span class="eyebrow">إدارة سريعة</span><h3>أقسام مكتبتك</h3></div></div><div class="dashboard-shortcuts"><button type="button" data-dashboard-scroll="ambientLibrary"><span>🌧️</span><strong>الأصوات</strong><small>تشغيل وإيقاف</small></button><button type="button" data-dashboard-scroll="playlistLibrary"><span>☷</span><strong>قوائم التشغيل</strong><small>إدارة التلاوات</small></button><button type="button" data-dashboard-scroll="statsLibrary"><span>◷</span><strong>الإحصائيات</strong><small>ملخص الاستماع</small></button><button type="button" data-dashboard-scroll="downloadsLibrary"><span>⬇</span><strong>التنزيلات</strong><small>ملفاتك المحفوظة</small></button></div></section>\n<div class="library-heading"><span class="eyebrow">مساحتك الشخصية</span><h2>مكتبتي</h2><p>أصوات الطبيعة، قوائم التلاوة، إحصائيات الاستماع والتنزيلات.</p><span class="library-free-label">✦ المميزات الإضافية متاحة مجانًا</span></div>
-    <section class="library-section">
-      <div class="library-section-title"><div><span class="eyebrow">أجواء هادئة</span><h3>أصوات الطبيعة</h3></div><button id="stopAmbient" type="button" class="outline-button">إيقاف الصوت</button></div>
-      <audio id="ambientAudio" preload="none" loop></audio>
-      <div class="ambient-grid">
-        <button type="button" class="ambient-card" data-ambient="fire"><span>🔥</span><strong>صوت النار</strong><small>طقطقة الحطب</small></button>
-        <button type="button" class="ambient-card" data-ambient="rain"><span>🌧️</span><strong>صوت المطر</strong><small>مطر ورعد وطيور</small></button>
-        <button type="button" class="ambient-card" data-ambient="birds"><span>🐦</span><strong>الطيور والنسيم</strong><small>أجواء الحديقة</small></button>
-        <button type="button" class="ambient-card" data-ambient="forest"><span>🌳</span><strong>أجواء الغابة</strong><small>أصوات طبيعية</small></button>
-        <button type="button" class="ambient-card" data-ambient="waves"><span>🌊</span><strong>أمواج البحر</strong><small>صوت الأمواج</small></button>
+  <section id="libraryPanel" class="library-panel settings-panel" hidden aria-label="الإعدادات">
+    <section class="dashboard-welcome"><div><span class="eyebrow">تخصيص التطبيق</span><h2>الإعدادات</h2><p>اضبط طريقة عرض التطبيق كما تفضّل.</p></div><span class="dashboard-mark">⚙</span></section>
+    <section class="dashboard-section">
+      <div class="library-section-title"><div><span class="eyebrow">التفضيلات</span><h3>إعدادات العرض</h3></div></div>
+      <div class="dashboard-settings-grid">
+        <label class="dashboard-setting"><span>اللغة</span><select id="dashboardLanguage"><option value="ar">العربية</option><option value="en">English</option></select></label>
+        <label class="dashboard-setting"><span>المظهر</span><select id="dashboardTheme"><option value="dark">داكن</option><option value="light">فاتح</option><option value="system">حسب الجهاز</option></select></label>
       </div>
-      <p id="ambientStatus" class="muted small" aria-live="polite">اختر صوتًا لتشغيله. يلزم الاتصال بالإنترنت عند أول تشغيل.</p>
+      <p id="dashboardSettingsStatus" class="muted small" aria-live="polite">يتم حفظ تفضيلاتك على هذا الجهاز.</p>
     </section>
-    <section class="library-section">
-      <div class="library-section-title"><div><span class="eyebrow">استمع لاحقًا</span><h3>قائمة تشغيل القرآن</h3></div><button id="addCurrentToPlaylist" type="button" class="outline-button">＋ إضافة التلاوة الحالية</button></div>
-      <div id="playlistList" class="library-list"><p class="muted small">لم تضف تلاوات إلى القائمة بعد.</p></div>
-    </section>
-    <section class="library-section">
-      <div class="library-section-title"><div><span class="eyebrow">ملخص نشاطك</span><h3>إحصائيات الاستماع</h3></div></div>
-      <div class="stats-grid"><div class="stat-card"><strong id="statMinutes">0</strong><span>دقيقة استماع</span></div><div class="stat-card"><strong id="statSessions">0</strong><span>جلسة استماع</span></div><div class="stat-card"><strong id="statSurahs">0</strong><span>سورة استمعت إليها</span></div></div>
-      <p class="muted small">الإحصائيات محفوظة على هذا الجهاز، ولا تشمل تشغيل الملفات خارج التطبيق.</p>
-    </section>
-    <section class="library-section">
-      <div class="library-section-title"><div><span class="eyebrow">ملفاتك المحفوظة</span><h3>التنزيلات</h3></div></div>
-      <div id="downloadHistory" class="library-list"><p class="muted small">لا توجد تنزيلات مسجلة بعد.</p></div>
+    <section class="dashboard-section about-app">
+      <div class="library-section-title"><div><span class="eyebrow">عن التطبيق</span><h3>لمحة عن التطبيق</h3></div><span class="dashboard-icon">۞</span></div>
+      <p>تطبيق القرآن الكريم يجمع بين قراءة سور القرآن الكريم والاستماع إلى التلاوات، مع فهرس للقراء والسور وأدوات تساعدك على متابعة القراءة والاستماع.</p>
+      <p class="muted small">نسأل الله أن يجعل القرآن الكريم نورًا وهدىً لنا جميعًا.</p>
     </section>
   </section>
 
@@ -121,7 +106,7 @@
     <button id="downloadSurahButton" type="button" data-player-action="download" role="menuitem">تحميل السورة على الجهاز</button>
   </div>
   <div class="player-screen-content">
-    <div class="player-quick-bar"><button type="button" class="player-quick-chip" data-ambient="waves" aria-label="تشغيل صوت الأمواج">≋ Waves</button><span class="player-quick-reference">الآية الحالية</span><button id="playerSettingsQuick" type="button" class="player-quick-settings" aria-label="إعدادات المشغل">⚙</button></div>
+    <div class="player-quick-bar"><span class="player-quick-reference">الآية الحالية</span><button id="playerSettingsQuick" type="button" class="player-quick-settings" aria-label="إعدادات المشغل">⚙</button></div>
     <div class="player-artwork-wrap"><div class="player-artwork"><img id="playerReciterImage" src="./icon-512.png" alt="شعار القرآن الكريم"></div><div class="player-track-info"><div><strong id="screenSurahName">الفاتحة</strong><small id="screenReciterName">القارئ</small></div><button id="playerFavorite" type="button" aria-label="حفظ التلاوة">☆</button></div></div>
     <div class="player-progress"><input id="screenSeek" type="range" min="0" max="1" value="0" step="0.5" aria-label="موضع التلاوة"><div><span id="screenCurrentTime">00:00</span><span id="screenDuration">--:--</span></div></div>
     <div class="player-main-controls"><button id="screenSpeed" type="button" aria-label="سرعة التشغيل">1x</button><button id="screenPrevAyah" type="button" aria-label="الآية السابقة">|◀◀</button><button id="screenPlayPause" class="player-play-pause" type="button" aria-label="إيقاف أو متابعة">Ⅱ</button><button id="screenNextAyah" type="button" aria-label="الآية التالية">▶▶|</button></div>
@@ -131,6 +116,6 @@
 </section>
 <div id="playerAyahOverlay" class="player-ayah-overlay" hidden role="dialog" aria-modal="true" aria-label="الآية الحالية"><button id="closePlayerAyah" type="button" class="player-ayah-close" aria-label="إغلاق">×</button><div class="player-ayah-card"><span id="playerAyahReference" class="player-ayah-reference">1:1</span><p id="playerAyahArabic" lang="ar" dir="rtl"></p><p id="playerAyahTranslation" lang="en" dir="ltr"></p></div></div>
 
-<nav class="app-tabbar" aria-label="التنقل الرئيسي"><button class="tab-active" type="button" data-view="index"><span>☷</span>الفهرس</button><button type="button" data-view="reader"><span>۞</span>القراءة</button><button type="button" data-view="player"><span>♫</span>المشغّل</button><button type="button" data-view="library"><span>⚙</span>لوحة التحكم</button></nav><footer>اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا</footer>
+<nav class="app-tabbar" aria-label="التنقل الرئيسي"><button class="tab-active" type="button" data-view="index"><span>☷</span>الفهرس</button><button type="button" data-view="reader"><span>۞</span>القراءة</button><button type="button" data-view="player"><span>♫</span>المشغّل</button><button type="button" data-view="library"><span>⚙</span>الإعدادات</button></nav><footer>اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا</footer>
 <script src="./app.js" defer></script>
 </body></html>
