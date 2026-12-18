@@ -77,6 +77,35 @@
     <p id="audioStatus" class="muted small studio-status">ابحث عن القارئ، ثم اختر الرواية والسورة لبدء الاستماع.</p>
   </section>
 
+  <section id="libraryPanel" class="library-panel" hidden aria-label="مكتبتي">
+    <div class="library-heading"><span class="eyebrow">مساحتك الشخصية</span><h2>مكتبتي</h2><p>أصوات الطبيعة، قوائم التلاوة، إحصائيات الاستماع والتنزيلات.</p></div>
+    <section class="library-section">
+      <div class="library-section-title"><div><span class="eyebrow">أجواء هادئة</span><h3>أصوات الطبيعة</h3></div><button id="stopAmbient" type="button" class="outline-button">إيقاف الصوت</button></div>
+      <audio id="ambientAudio" preload="none" loop></audio>
+      <div class="ambient-grid">
+        <button type="button" class="ambient-card" data-ambient="fire"><span>🔥</span><strong>صوت النار</strong><small>طقطقة الحطب</small></button>
+        <button type="button" class="ambient-card" data-ambient="rain"><span>🌧️</span><strong>صوت المطر</strong><small>مطر ورعد وطيور</small></button>
+        <button type="button" class="ambient-card" data-ambient="birds"><span>🐦</span><strong>الطيور والنسيم</strong><small>أجواء الحديقة</small></button>
+        <button type="button" class="ambient-card" data-ambient="forest"><span>🌳</span><strong>أجواء الغابة</strong><small>أصوات طبيعية</small></button>
+        <button type="button" class="ambient-card" data-ambient="waves"><span>🌊</span><strong>أمواج البحر</strong><small>صوت الأمواج</small></button>
+      </div>
+      <p id="ambientStatus" class="muted small" aria-live="polite">اختر صوتًا لتشغيله. يلزم الاتصال بالإنترنت عند أول تشغيل.</p>
+    </section>
+    <section class="library-section">
+      <div class="library-section-title"><div><span class="eyebrow">استمع لاحقًا</span><h3>قائمة تشغيل القرآن</h3></div><button id="addCurrentToPlaylist" type="button" class="outline-button">＋ إضافة التلاوة الحالية</button></div>
+      <div id="playlistList" class="library-list"><p class="muted small">لم تضف تلاوات إلى القائمة بعد.</p></div>
+    </section>
+    <section class="library-section">
+      <div class="library-section-title"><div><span class="eyebrow">ملخص نشاطك</span><h3>إحصائيات الاستماع</h3></div></div>
+      <div class="stats-grid"><div class="stat-card"><strong id="statMinutes">0</strong><span>دقيقة استماع</span></div><div class="stat-card"><strong id="statSessions">0</strong><span>جلسة استماع</span></div><div class="stat-card"><strong id="statSurahs">0</strong><span>سورة استمعت إليها</span></div></div>
+      <p class="muted small">الإحصائيات محفوظة على هذا الجهاز، ولا تشمل تشغيل الملفات خارج التطبيق.</p>
+    </section>
+    <section class="library-section">
+      <div class="library-section-title"><div><span class="eyebrow">ملفاتك المحفوظة</span><h3>التنزيلات</h3></div></div>
+      <div id="downloadHistory" class="library-list"><p class="muted small">لا توجد تنزيلات مسجلة بعد.</p></div>
+    </section>
+  </section>
+
 </main>
 <section id="audioPlayerScreen" class="audio-player-screen" aria-label="شاشة الاستماع" hidden>
   <header class="player-screen-top"><button id="closeAudioScreen" class="player-back" type="button" aria-label="رجوع">←</button><span>القرآن الكريم</span><button id="playerMoreButton" class="player-more" type="button" aria-label="معلومات التلاوة">⋮</button></header>
@@ -98,6 +127,6 @@
 </section>
 <div id="playerAyahOverlay" class="player-ayah-overlay" hidden role="dialog" aria-modal="true" aria-label="الآية الحالية"><button id="closePlayerAyah" type="button" class="player-ayah-close" aria-label="إغلاق">×</button><div class="player-ayah-card"><span id="playerAyahReference" class="player-ayah-reference">1:1</span><p id="playerAyahArabic" lang="ar" dir="rtl"></p><p id="playerAyahTranslation" lang="en" dir="ltr"></p></div></div>
 
-<nav class="app-tabbar" aria-label="التنقل الرئيسي"><button class="tab-active" type="button" data-view="index"><span>☷</span>الفهرس</button><button type="button" data-view="reader"><span>۞</span>القراءة</button><button type="button" data-view="player"><span>♫</span>المشغّل</button></nav><footer>اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا</footer>
+<nav class="app-tabbar" aria-label="التنقل الرئيسي"><button class="tab-active" type="button" data-view="index"><span>☷</span>الفهرس</button><button type="button" data-view="reader"><span>۞</span>القراءة</button><button type="button" data-view="player"><span>♫</span>المشغّل</button><button type="button" data-view="library"><span>▤</span>مكتبتي</button></nav><footer>اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا</footer>
 <script src="./app.js" defer></script>
 </body></html>
