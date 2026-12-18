@@ -521,7 +521,7 @@ function updatePlayerProgress(current,duration){
     const currentSecond=Number(current)||0;
     if(lastNativeTrackedTime!==null&&currentSecond>=lastNativeTrackedTime&&currentSecond-lastNativeTrackedTime<=3)recordListening(currentSecond-lastNativeTrackedTime);
     lastNativeTrackedTime=currentSecond;
-    if(currentSecond>0&&!nativeSessionCounted){nativeSessionCounted=true;const stats=JSON.parse(localStorage.getItem("quran-listen-stats")||"{\\"seconds\\":0,\\"sessions\\":0,\\"surahs\\":[]}");stats.sessions=(stats.sessions||0)+1;localStorage.setItem("quran-listen-stats",JSON.stringify(stats));}
+    if(currentSecond>0&&!nativeSessionCounted){nativeSessionCounted=true;const stats=JSON.parse(localStorage.getItem("quran-listen-stats")||'{"seconds":0,"sessions":0,"surahs":[]}');stats.sessions=(stats.sessions||0)+1;localStorage.setItem("quran-listen-stats",JSON.stringify(stats));}
   }
   const now=Number(current)||0,total=Number(duration)||0;
   $("#screenSeek").max=String(Math.max(1,total));
