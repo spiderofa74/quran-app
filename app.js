@@ -578,6 +578,7 @@ function formatAudioTime(seconds){
 }
 async function startNativeAudio(url,reciterName,surahName){
   const plugin=nativeAudioPlugin();if(!plugin)return false;
+  await stopNativeAmbient(true);
   const id=state.nativeAudioId;
   if(state.nativeAudioPoll){clearInterval(state.nativeAudioPoll);state.nativeAudioPoll=null;}
   state.nativeAudioActive=false;state.playerDuration=0;lastNativeTrackedTime=null;nativeSessionCounted=false;
@@ -628,6 +629,7 @@ async function startNativeAudio(url,reciterName,surahName){
   updatePlayerProgress(0,state.playerDuration);
   state.nativeAudioActive=true;
   try{await plugin.setVolume({audioId:id,volume:state.playerVolume});}catch(_){}
+  await startNativeAmbient();
   await plugin.play({audioId:id});
   syncPlayerButton(true);
   startNativeAudioClock();
@@ -1027,17 +1029,80 @@ function recordListening(seconds){
  localStorage.setItem("quran-listen-stats",JSON.stringify(stats));
 }
 let lastTrackedAudioTime=0;
+const NATIVE_AMBIENT_ID="quran-ambient";
+let nativeAmbientReady=false;
+let nativeAmbientStarting=false;
+async function stopNativeAmbient(destroy=false){
+ const plugin=nativeAudioPlugin();
+ if(plugin){
+  try{await plugin.pause({audioId:NATIVE_AMBIENT_ID})}catch(_){}
+  if(destroy){
+   try{await plugin.stop({audioId:NATIVE_AMBIENT_ID})}catch(_){}
+   try{await plugin.destroy({audioId:NATIVE_AMBIENT_ID})}catch(_){}
+   nativeAmbientReady=false;
+  }
+ }
+ const ambient=$("#ambientAudio");
+ if(ambient&&!ambient.paused)ambient.pause();
+}
+async function startNativeAmbient(){
+ const plugin=nativeAudioPlugin(),ambient=$("#ambientAudio"),key=ambient?.dataset.track,track=AMBIENT_TRACKS[key];
+ if(!plugin||!state.nativeAudioActive||!track||!ambient)return false;
+ if(nativeAmbientStarting)return false;
+ nativeAmbientStarting=true;
+ try{
+  await stopNativeAmbient(true);
+  await plugin.create({
+   audioId:NATIVE_AMBIENT_ID,audioSource:track.url,
+   isBackgroundMusic:true,loop:true
+  });
+  await plugin.initialize({audioId:NATIVE_AMBIENT_ID});
+  await plugin.setVolume({audioId:NATIVE_AMBIENT_ID,volume:0.35});
+  await plugin.play({audioId:NATIVE_AMBIENT_ID});
+  nativeAmbientReady=true;
+  ambient.pause();
+  $("#ambientStatus").textContent="يعمل مع التلاوة: "+track.name+" · مستوى صوت هادئ";
+  return true;
+ }catch(error){
+  nativeAmbientReady=false;
+  $("#ambientStatus").textContent="تعذر مزج المؤثر مع التلاوة: "+(error?.message||"أعد المحاولة.");
+  return false;
+ }finally{nativeAmbientStarting=false}
+}
 function setupLibraryFeatures(){
  const ambient=$("#ambientAudio");
  document.querySelectorAll("[data-ambient]").forEach(button=>button.addEventListener("click",async()=>{
   const key=button.dataset.ambient,track=AMBIENT_TRACKS[key];if(!track)return;
+  const same=ambient.dataset.track===key;
+  const native=nativeAudioPlugin();
+  if(same&&((native&&nativeAmbientReady)||(!native&&!ambient.paused))){
+   await stopNativeAmbient(false);ambient.pause();
+   document.querySelectorAll("[data-ambient]").forEach(x=>x.classList.remove("active"));
+   $("#ambientStatus").textContent="تم إيقاف "+track.name;return;
+  }
+  ambient.pause();
+  ambient.dataset.track=key;
   document.querySelectorAll("[data-ambient]").forEach(x=>x.classList.toggle("active",x===button));
-  if(ambient.dataset.track===key&&!ambient.paused){ambient.pause();button.classList.remove("active");$("#ambientStatus").textContent="تم إيقاف "+track.name;return}
-  ambient.pause();ambient.src=track.url;ambient.dataset.track=key;
-  try{await ambient.play();$("#ambientStatus").textContent="يعمل الآن: "+track.name+" · "+track.credit}
-  catch(error){$("#ambientStatus").textContent="تعذر تشغيل الصوت. تحقق من الاتصال ثم اضغط مرة أخرى."}
+  if(native&&state.nativeAudioActive){
+   await stopNativeAmbient(true);
+   const ok=await startNativeAmbient();
+   if(!ok)button.classList.remove("active");
+   return;
+  }
+  try{
+   ambient.src=track.url;await ambient.play();
+   $("#ambientStatus").textContent="يعمل الآن: "+track.name+" · "+track.credit+" — سيستمر مع التلاوة عند تشغيلها.";
+  }catch(error){
+   $("#ambientStatus").textContent="تعذر تشغيل الصوت. تحقق من الاتصال ثم اضغط مرة أخرى.";
+   button.classList.remove("active");
+  }
  }));
- $("#stopAmbient").addEventListener("click",()=>{ambient.pause();document.querySelectorAll("[data-ambient]").forEach(x=>x.classList.remove("active"));$("#ambientStatus").textContent="تم إيقاف أصوات الطبيعة."});
+ $("#stopAmbient").addEventListener("click",async()=>{
+  await stopNativeAmbient(true);
+  ambient.pause();ambient.removeAttribute("src");ambient.load();
+  document.querySelectorAll("[data-ambient]").forEach(x=>x.classList.remove("active"));
+  $("#ambientStatus").textContent="تم إيقاف أصوات الطبيعة.";
+ });
  $("#addCurrentToPlaylist").addEventListener("click",()=>{
   const code=$("#recitationSelect").value,surah=Number($("#audioSurahSelect").value);
   if(!code||!surah){$("#ambientStatus").textContent="اختر قارئًا وتلاوة وسورة أولًا.";return}
@@ -1058,7 +1123,6 @@ function setupLibraryFeatures(){
  });
  renderLibrary();
 }
-
 function setAppView(view){
   const allowed=["index","reader","player","library"];
   if(!allowed.includes(view))view="index";
