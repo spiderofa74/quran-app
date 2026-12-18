@@ -629,8 +629,8 @@ async function startNativeAudio(url,reciterName,surahName){
   updatePlayerProgress(0,state.playerDuration);
   state.nativeAudioActive=true;
   try{await plugin.setVolume({audioId:id,volume:state.playerVolume});}catch(_){}
-  await startNativeAmbient();
   await plugin.play({audioId:id});
+  await startNativeAmbient();
   syncPlayerButton(true);
   startNativeAudioClock();
   return true;
