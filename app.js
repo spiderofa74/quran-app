@@ -1062,13 +1062,14 @@ async function startNativeAmbient(){
   await plugin.onAudioReady({audioId:NATIVE_AMBIENT_ID},()=>markAmbientReady());
   await plugin.initialize({audioId:NATIVE_AMBIENT_ID});
   await Promise.race([ambientReady,new Promise(resolve=>setTimeout(resolve,12000))]);
-  await plugin.setVolume({audioId:NATIVE_AMBIENT_ID,volume:0.70});
+  // The secondary player can reject setVolume on some Android devices.
+  // Keep its native default volume (full level) and never block playback on volume control.
   await plugin.play({audioId:NATIVE_AMBIENT_ID});
   const playing=await plugin.isPlaying({audioId:NATIVE_AMBIENT_ID});
   if(!playing.isPlaying)throw new Error("لم يبدأ تشغيل المؤثر الصوتي");
   nativeAmbientReady=true;
   ambient.pause();
-  $("#ambientStatus").textContent="يعمل مع التلاوة: "+track.name+" · مستوى المؤثر 70٪";
+  $("#ambientStatus").textContent="يعمل مع التلاوة: "+track.name+" · مستوى صوت مرتفع";
   return true;
  }catch(error){
   nativeAmbientReady=false;
