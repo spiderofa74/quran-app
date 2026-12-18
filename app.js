@@ -423,6 +423,34 @@ async function loadRecitations(code){
 }
 function showAudioAyah(number){
   state.activeAudioAyah=number;
+  const overlay=$("#playerAyahOverlay");
+  if(overlay&&!overlay.hidden)renderPlayerAyahOverlay(number);
+}
+async function renderPlayerAyahOverlay(number){
+  const surah=Number($("#audioSurahSelect").value||state.audioSurah);
+  if(!surah||!number)return;
+  $("#playerAyahReference").textContent=surah+":"+number;
+  let ayahs=state.currentSurah===surah?state.currentAyahs:[];
+  if(!ayahs.length){
+    $("#playerAyahArabic").textContent="جارٍ تحميل الآية…";
+    try{const payload=await api("/surahs/"+surah+"/text?coordinates=hafs");ayahs=textAyahs(payload);}
+    catch(_){$("#playerAyahArabic").textContent="تعذر تحميل نص الآية.";return;}
+  }
+  const row=ayahs.find((item,index)=>Number(item.number||index+1)===Number(number))||ayahs[Number(number)-1];
+  $("#playerAyahArabic").textContent=row?.text||"تعذر العثور على الآية.";
+  $("#playerAyahTranslation").textContent="";
+  try{
+    const response=await fetch("https://api.alquran.cloud/v1/surah/"+surah+"/en.sahih");
+    if(!response.ok)throw new Error("translation unavailable");
+    const data=await response.json();
+    $("#playerAyahTranslation").textContent=data?.data?.ayahs?.[Number(number)-1]?.text||"";
+  }catch(_){$("#playerAyahTranslation").textContent="";}
+}
+async function openPlayerAyahOverlay(){
+  const surah=Number($("#audioSurahSelect").value||state.audioSurah);
+  if(!surah){$("#audioStatus").textContent="اختر السورة أولًا لعرض آياتها.";return;}
+  $("#playerAyahOverlay").hidden=false;
+  await renderPlayerAyahOverlay(state.activeAudioAyah||1);
 }
 function openAudioScreen(reciterName,surahName){
   setAppView("player");
@@ -926,7 +954,9 @@ $("#screenVolume").addEventListener("click",()=>{
   slider.value=Number(slider.value)>0?"0":"1";
   slider.dispatchEvent(new Event("input",{bubbles:true}));
 });
-$("#screenQuran").addEventListener("click",()=>closeAudioScreen(true));
+$("#screenQuran").addEventListener("click",openPlayerAyahOverlay);
+$("#closePlayerAyah").addEventListener("click",()=>{$("#playerAyahOverlay").hidden=true;});
+$("#playerAyahOverlay").addEventListener("click",event=>{if(event.target.id==="playerAyahOverlay")event.currentTarget.hidden=true;});
 $("#closeReader").addEventListener("click",()=>{
   document.body.classList.remove("reading-open");
   setAppView("index");
