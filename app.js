@@ -515,7 +515,14 @@ async function seekPlayerTo(seconds){
     state.playerSeeking=false;
   }
 }
+let lastNativeTrackedTime=null,nativeSessionCounted=false;
 function updatePlayerProgress(current,duration){
+  if(state.nativeAudioActive&&!state.playerSeeking){
+    const currentSecond=Number(current)||0;
+    if(lastNativeTrackedTime!==null&&currentSecond>=lastNativeTrackedTime&&currentSecond-lastNativeTrackedTime<=3)recordListening(currentSecond-lastNativeTrackedTime);
+    lastNativeTrackedTime=currentSecond;
+    if(currentSecond>0&&!nativeSessionCounted){nativeSessionCounted=true;const stats=JSON.parse(localStorage.getItem("quran-listen-stats")||"{\\"seconds\\":0,\\"sessions\\":0,\\"surahs\\":[]}");stats.sessions=(stats.sessions||0)+1;localStorage.setItem("quran-listen-stats",JSON.stringify(stats));}
+  }
   const now=Number(current)||0,total=Number(duration)||0;
   $("#screenSeek").max=String(Math.max(1,total));
   if(!state.playerSeeking&&!$("#screenSeek").matches(":active"))$("#screenSeek").value=String(Math.min(now,total||now));
@@ -573,7 +580,7 @@ async function startNativeAudio(url,reciterName,surahName){
   const plugin=nativeAudioPlugin();if(!plugin)return false;
   const id=state.nativeAudioId;
   if(state.nativeAudioPoll){clearInterval(state.nativeAudioPoll);state.nativeAudioPoll=null;}
-  state.nativeAudioActive=false;state.playerDuration=0;
+  state.nativeAudioActive=false;state.playerDuration=0;lastNativeTrackedTime=null;nativeSessionCounted=false;
   try{await plugin.stop({audioId:id})}catch(_){}
   try{await plugin.destroy({audioId:id})}catch(_){}
   await plugin.create({
