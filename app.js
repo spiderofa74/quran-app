@@ -856,6 +856,7 @@ $("#screenSpeed").addEventListener("click",async()=>{
     $("#audioStatus").textContent="سرعة التلاوة: "+state.playerSpeed+"x";
   }catch(error){$("#audioStatus").textContent="تعذر تغيير سرعة التلاوة: "+(error.message||"")}
 });
+$("#playerSettingsQuick").addEventListener("click",()=>$("#playerMoreButton").click());
 $("#playerMoreButton").addEventListener("click",()=>{
   const menu=$("#playerOptionsMenu");
   if(menu)menu.hidden=!menu.hidden;
