@@ -819,7 +819,7 @@ $("#globalAyahSearchButton").addEventListener("click",searchAllAyahs);
 $("#globalAyahSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchAllAyahs()});
 $("#ayahSearchButton").addEventListener("click",searchAyah);
 $("#ayahSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchAyah()});
-$("#themeButton").addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("quran-theme",document.body.classList.contains("dark")?"dark":"light")});
+$("#themeButton").addEventListener("click",()=>{const value=document.body.classList.contains("dark")?"light":"dark";document.body.classList.toggle("dark",value==="dark");localStorage.setItem("quran-theme",value);localStorage.setItem("quran-dashboard-theme",value);const selector=$("#dashboardTheme");if(selector)selector.value=value;});
 $("#continueButton").addEventListener("click",()=>state.last&&openSurah(state.last.number,state.last.ayah||1));
 $("#reciterSearch").addEventListener("input",()=>{reciterVisibleCount=60;renderReciterResults()});
 $("#reciterSelect").addEventListener("change",e=>e.target.value?loadRecitations(e.target.value):($("#recitationSelect").disabled=true));
