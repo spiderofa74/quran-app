@@ -531,3 +531,13 @@ footer{color:#a8b7ca}
 .player-quick-reference{justify-self:center;color:#b9c9e2;font-size:12px;direction:rtl}
 .player-quick-settings{width:42px;height:42px;padding:0;font-size:19px}
 .player-quick-bar button:active{transform:scale(.96)}
+
+/* Dashboard control center */
+.dashboard-welcome{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 16px;padding:23px 21px;border:1px solid rgba(220,194,135,.35);border-radius:24px;background:radial-gradient(ellipse at 15% 0%,rgba(56,105,165,.45),transparent 65%),linear-gradient(145deg,#17365d,#07162c);color:#f5f7fb;box-shadow:0 14px 34px #0005}
+.dashboard-welcome h2{margin:6px 0;font-size:27px;color:#f0d69d}.dashboard-welcome p{margin:0;color:#c0cee0;font-size:12px;line-height:1.8}.dashboard-mark{display:grid;place-items:center;width:58px;height:58px;border:1px solid #d5b97966;border-radius:19px;background:#d5b97918;color:#f1d69e;font-size:28px}
+.dashboard-section{margin:14px 0;padding:18px;border:1px solid rgba(178,198,226,.2);border-radius:21px;background:linear-gradient(145deg,rgba(20,39,66,.97),rgba(6,17,32,.98));box-shadow:0 9px 24px #0003}
+.dashboard-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dashboard-setting{display:grid;gap:8px;color:#dce6f4;font-size:12px}.dashboard-setting select{width:100%;min-height:47px;padding:10px;border:1px solid #9bb0ce44;border-radius:13px;background:#122946;color:#f5f7fb;font:inherit}
+.dashboard-primary{width:100%;min-height:49px;border:1px solid #e2c27d88;border-radius:14px;background:linear-gradient(120deg,#b99558,#e0c486);color:#15233a;font:inherit;font-weight:800}.dashboard-primary:disabled{opacity:.6}.dashboard-icon{font-size:25px;color:#e2c27d}
+.dashboard-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dashboard-shortcuts button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:104px;padding:14px;border:1px solid #9bb0ce33;border-radius:16px;background:#182e4b;color:#f3f6fb;text-align:right;font:inherit}.dashboard-shortcuts button span{font-size:22px}.dashboard-shortcuts button strong{font-size:13px}.dashboard-shortcuts button small{font-size:11px;color:#b7c6da}
+.dashboard-light .dashboard-section{background:#f5f1e8;color:#17243a}.dashboard-light .dashboard-setting{color:#263a55}.dashboard-light .dashboard-setting select{background:#fff;color:#17243a}.dashboard-light .dashboard-shortcuts button{background:#e7edf5;color:#17243a}.dashboard-light .dashboard-shortcuts button small{color:#52647b}
+@media(max-width:430px){.dashboard-section{padding:14px}.dashboard-welcome{padding:19px}.dashboard-settings-grid{grid-template-columns:1fr}}
