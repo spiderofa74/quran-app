@@ -1016,7 +1016,6 @@ function recordListening(seconds){
  const stats=JSON.parse(localStorage.getItem("quran-listen-stats")||'{"seconds":0,"sessions":0,"surahs":[]}');
  stats.seconds=(stats.seconds||0)+delta;
  if(state.audioSurah&&!stats.surahs.includes(state.audioSurah))stats.surahs.push(state.audioSurah);
- if(!stats._sessionActive){stats.sessions=(stats.sessions||0)+1;stats._sessionActive=true}
  localStorage.setItem("quran-listen-stats",JSON.stringify(stats));
 }
 let lastTrackedAudioTime=0;
@@ -1043,7 +1042,12 @@ function setupLibraryFeatures(){
   if(!$("#audioPlayer").paused&&delta>0&&delta<=5)recordListening(delta);
   lastTrackedAudioTime=now;
  });
- $("#audioPlayer").addEventListener("play",()=>{lastTrackedAudioTime=$("#audioPlayer").currentTime||0});
+ $("#audioPlayer").addEventListener("play",()=>{
+  lastTrackedAudioTime=$("#audioPlayer").currentTime||0;
+  const stats=JSON.parse(localStorage.getItem("quran-listen-stats")||'{"seconds":0,"sessions":0,"surahs":[]}');
+  stats.sessions=(stats.sessions||0)+1;
+  localStorage.setItem("quran-listen-stats",JSON.stringify(stats));
+ });
  renderLibrary();
 }
 
